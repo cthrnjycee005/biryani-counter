@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Only these accounts can open the counter dashboard
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.email in ['connectwith.cthrnjycee@gmail.com'];
+    }
+
+    function goodId(id) {
+      return id.matches('^(ORD|RSV)-[A-Z0-9]{6}_[0-9]{4}$')
+        && request.resource.data.code == id.split('_')[0];
+    }
+
+    function newBooking(id) {
+      return goodId(id)
+        && request.resource.data.status == 'verify'
+        && request.resource.data.unreadCust == 0;
+    }
+
+    function customerUpdate() {
+      return (
+        // customer opened their page (clears their unread count) or sent a message
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unreadCust', 'unreadStaff'])
+        && request.resource.data.unreadCust in [0, resource.data.unreadCust]
+      ) || (
+        // customer sends a new payment screenshot after "not received"
+        resource.data.status == 'payfail'
+        && request.resource.data.status == 'verify'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'pay', 'unreadStaff'])
+      );
+    }
+
+    match /orders/{id} {
+      allow get: if true;               // a customer needs the exact code + last 4 digits
+      allow list: if isStaff();         // only staff can see all orders
+      allow create: if newBooking(id) || isStaff();
+      allow update: if isStaff() || customerUpdate();
+      allow delete: if isStaff();
+      match /msgs/{m} {
+        allow read: if true;
+        allow create: if isStaff()
+          || (request.resource.data.from == 'customer'
+              && request.resource.data.text is string
+              && request.resource.data.text.size() <= 500);
+      }
+    }
+
+    match /reservations/{id} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow create: if newBooking(id) || isStaff();
+      allow update: if isStaff() || customerUpdate();
+      allow delete: if isStaff();
+      match /msgs/{m} {
+        allow read: if true;
+        allow create: if isStaff()
+          || (request.resource.data.from == 'customer'
+              && request.resource.data.text is string
+              && request.resource.data.text.size() <= 500);
+      }
+    }
+  }
+}
