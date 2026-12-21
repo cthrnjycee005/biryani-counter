@@ -166,7 +166,7 @@ td b{display:block}td small{color:var(--muted)}
     <div class="right"><span class="live"><i></i>Live</span><button class="btn btn-ghost" id="reset" type="button">Add sample orders</button><button class="btn btn-bad" id="wipe" type="button">Clear all records</button><button class="btn btn-ghost" id="lock" type="button">Sign out</button></div>
   </div></div>
   <main>
-    <div class="kpis k3"><div class="kpi"><small>🧾 Orders today</small><b id="kOrders">0</b><em id="kOrdersSub"></em></div><div class="kpi"><small>🍽️ Reservations today</small><b id="kRes">0</b><em id="kResSub"></em></div><div class="kpi kgreen"><small>💰 Total sales today</small><b id="kSales">₱0</b><em id="kSalesSub"></em></div></div>
+    <div class="kpis k3"><div class="kpi"><small>🧾 Pickup & delivery orders today</small><b id="kOrders">0</b><em id="kOrdersSub"></em></div><div class="kpi"><small>🍽️ Dine-in reservations today</small><b id="kRes">0</b><em id="kResSub"></em></div><div class="kpi kgreen"><small>💰 Total sales today</small><b id="kSales">₱0</b><em id="kSalesSub"></em></div></div>
     <section id="ordersView" role="tabpanel" aria-labelledby="tabO">
       <div class="board" id="board"></div>
       <details class="done-list" id="doneList"><summary>Completed today (<span id="doneCount">0</span>) · <span id="doneSum">₱0</span></summary><div class="tw"><table><thead><tr><th>Code</th><th>Customer</th><th>Type</th><th>Items</th><th>Done at</th><th style="text-align:right">Total</th></tr></thead><tbody id="doneRows"></tbody><tfoot><tr><td colspan="5">Total completed</td><td style="text-align:right" id="doneTot">₱0</td></tr></tfoot></table></div></details>
@@ -279,14 +279,16 @@ function render(){
   const today=ORDERS.filter(o=>o.created>=startOfDay());
   const todayISO=(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());
   $("#kOrders").textContent=today.length;
-  $("#kOrdersSub").textContent=`${today.filter(o=>o.type==="pickup").length} pickup · ${today.filter(o=>o.type==="delivery").length} delivery · ${ORDERS.filter(o=>o.status==="verify").length} to check`;
-  const resT=RES.filter(r=>r.date===todayISO&&r.status!=="payfail");
+  $("#kOrdersSub").innerHTML=`🛍️ ${today.filter(o=>o.type==="pickup").length} pickup · 🛵 ${today.filter(o=>o.type==="delivery").length} delivery`;
+  const sod=startOfDay(),cameToday=r=>(r.arrivedAt||r.billedAt||0)>=sod;
+  const resT=RES.filter(r=>(r.date===todayISO&&!["payfail","noshow"].includes(r.status))||cameToday(r));
+  const inT=resT.filter(r=>["arrived","dining","billed"].includes(r.status)&&(cameToday(r)||r.date===todayISO));
   $("#kRes").textContent=resT.length;
-  $("#kResSub").textContent=`${resT.reduce((s,r)=>s+(r.pax||0),0)} guests · ${resT.filter(r=>["arrived","dining","billed"].includes(r.status)).length} checked in`;
+  $("#kResSub").innerHTML=`✅ ${inT.length} arrived · ⏳ ${resT.length-inT.length} still coming`;
   const oSales=today.filter(o=>!["verify","payfail"].includes(o.status)).reduce((s,o)=>s+o.total,0);
   const dSales=RES.filter(r=>r.status==="billed"&&(r.billedAt||0)>=startOfDay()).reduce((s,r)=>s+(r.bill||0),0);
   $("#kSales").textContent=peso(oSales+dSales);
-  $("#kSalesSub").textContent=`Orders ${peso(oSales)} · Dine-in ${peso(dSales)}`;
+  $("#kSalesSub").innerHTML=`🛍️ Pickup & delivery: <b style="font-family:var(--sans);font-size:inherit;display:inline;color:#fff">${peso(oSales)}</b><br>🍽️ Dine-in: <b style="font-family:var(--sans);font-size:inherit;display:inline;color:#fff">${peso(dSales)}</b>`;
   const unread=ORDERS.reduce((s,o)=>s+(o.unreadStaff||0),0)+RES.reduce((s,r)=>s+(r.unreadStaff||0),0);
   $("#pO").textContent=ORDERS.filter(o=>o.status!=="done").length;
   const pr=RES.filter(r=>r.status==="verify").length;$("#pR").textContent=pr;$("#pR").hidden=!pr;
@@ -422,7 +424,7 @@ async function act(a,rec,btn){
     log.push({s:nx,t:now});btn.disabled=true;
     if(await set(id,{status:nx,log},txt)){toast({paid:"Payment confirmed. Customer notified.",cooking:"Customer sees: Cooking",ready:"Customer notified: ready",done:"Order completed"}[a]);if(a==="done"){toSheet("order",rec);closePanel()}}else btn.disabled=false;return}
   if(a==="rpaid"){if(await set(id,{status:"confirmed"},`Payment received ✓ Your table is confirmed. Show code ${rec.code} when you arrive.`))toast("Table confirmed. Guest notified.");return}
-  if(a==="arrived"){if(await set(id,{status:"arrived"},"Welcome to Hapag Kitchen! You're checked in and your booking is complete. 🍽️ Please order with our staff. Your ₱200 will be deducted from your bill."))toast("Guest checked in");return}
+  if(a==="arrived"){if(await set(id,{status:"arrived",arrivedAt:now},"Welcome to Hapag Kitchen! You're checked in and your booking is complete. 🍽️ Please order with our staff. Your ₱200 will be deducted from your bill."))toast("Guest checked in");return}
   if(a==="addmore"||a==="openpos"){openPos(rec);return}
   if(a==="billed"){const items=rec.items||[];const v=items.reduce((t,i)=>t+i.p*i.q,0);if(!v)return toast("No items in this order yet.");
     btn.disabled=true;if(await set(id,{status:"billed",bill:v,items,billedAt:now},null)){toast("Bill closed · ₱200 deducted");toSheet("dinein",{...rec,items},{bill:v})}else btn.disabled=false;return}
