@@ -108,7 +108,7 @@ td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 tr.rowbtn{cursor:pointer}tr.rowbtn:hover td{background:#FCF9F3}
 td b{display:block}td small{color:var(--muted)}
-.c-verify{background:#FFF1DA;color:#9A6512}.c-confirmed{background:#E3F3E9;color:var(--ok)}.c-arrived{background:#E7EEF8;color:var(--blue)}.c-payfail{background:#FDECEA;color:var(--bad)}.c-noshow{background:var(--cream2);color:var(--ink2)}.c-billed{background:#E3F3E9;color:var(--ok)}.billcalc{display:grid;gap:8px;background:#EFF8F2;border-radius:12px;padding:12px}.billcalc input{border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:18px;width:100%}.billcalc .pay{display:flex;justify-content:space-between;font-weight:700;font-size:18px}.bm{display:grid;gap:6px;max-height:300px;overflow:auto;background:#fff;border-radius:10px;padding:6px}.bm h5{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 4px 2px}.bmi{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}.bmi:last-child{border-bottom:0}.bmi .e{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}.bmi .n{flex:1}.bmi .n small{display:block;color:var(--muted)}.bq{display:flex;align-items:center;gap:4px}.bq button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:16px}.bq span{min-width:20px;text-align:center;font-weight:700}.bq button.on{background:var(--green);border-color:var(--green);color:#fff}.blines{display:grid;gap:4px;font-size:14px}.blines div{display:flex;justify-content:space-between}
+.c-verify{background:#FFF1DA;color:#9A6512}.c-confirmed{background:#E3F3E9;color:var(--ok)}.c-arrived{background:#E7EEF8;color:var(--blue)}.c-payfail{background:#FDECEA;color:var(--bad)}.c-noshow{background:var(--cream2);color:var(--ink2)}.c-billed{background:#E3F3E9;color:var(--ok)}.c-dining{background:#FDE7DF;color:var(--tomato2)}.billcalc{display:grid;gap:8px;background:#EFF8F2;border-radius:12px;padding:12px}.billcalc input{border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:18px;width:100%}.billcalc .pay{display:flex;justify-content:space-between;font-weight:700;font-size:18px}.bm{display:grid;gap:6px;max-height:300px;overflow:auto;background:#fff;border-radius:10px;padding:6px}.bm h5{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 4px 2px}.bmi{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}.bmi:last-child{border-bottom:0}.bmi .e{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}.bmi .n{flex:1}.bmi .n small{display:block;color:var(--muted)}.bq{display:flex;align-items:center;gap:4px}.bq button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:16px}.bq span{min-width:20px;text-align:center;font-weight:700}.bq button.on{background:var(--green);border-color:var(--green);color:#fff}.blines{display:grid;gap:4px;font-size:14px}.blines div{display:flex;justify-content:space-between}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:14.5px;opacity:0;transition:.25s;z-index:80;pointer-events:none}
 .toast.show{opacity:1}
 @media(max-width:1100px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -198,7 +198,7 @@ const MENU=[
  {id:"turon",cat:"Desserts & drinks",n:"Turon (3 pcs)",d:"Banana and langka in crispy caramel wrap.",p:79,e:"🍌",c:"#F6E7B0"},
  {id:"calamansi",cat:"Desserts & drinks",n:"Calamansi Juice",d:"Freshly squeezed, lightly sweet.",p:69,e:"🍋",c:"#EEF0B8"},
  {id:"icedtea",cat:"Desserts & drinks",n:"House Iced Tea",d:"Brewed with lemongrass and pandan.",p:59,e:"🧋",c:"#EADCC6"}];
-const bills={};
+const bills={},adding={};
 
 /* ---------- login ---------- */
 $("#pinForm").onsubmit=async e=>{e.preventDefault();$("#pinMsg").textContent="";const b=$("#pinForm button");b.disabled=true;
@@ -251,7 +251,7 @@ function render(){
   $("#kOrdersSub").textContent=`${today.filter(o=>o.type==="pickup").length} pickup · ${today.filter(o=>o.type==="delivery").length} delivery · ${ORDERS.filter(o=>o.status==="verify").length} to check`;
   const resT=RES.filter(r=>r.date===todayISO&&r.status!=="payfail");
   $("#kRes").textContent=resT.length;
-  $("#kResSub").textContent=`${resT.reduce((s,r)=>s+(r.pax||0),0)} guests · ${resT.filter(r=>["arrived","billed"].includes(r.status)).length} checked in`;
+  $("#kResSub").textContent=`${resT.reduce((s,r)=>s+(r.pax||0),0)} guests · ${resT.filter(r=>["arrived","dining","billed"].includes(r.status)).length} checked in`;
   const oSales=today.filter(o=>!["verify","payfail"].includes(o.status)).reduce((s,o)=>s+o.total,0);
   const dSales=RES.filter(r=>r.status==="billed"&&(r.billedAt||0)>=startOfDay()).reduce((s,r)=>s+(r.bill||0),0);
   $("#kSales").textContent=peso(oSales+dSales);
@@ -270,7 +270,7 @@ function render(){
   const doneAt=o=>{const l=(o.log||[]).filter(x=>x.s==="done").pop();return l?tm(l.t):"—"};
   $("#doneRows").innerHTML=done.map(o=>`<tr class="rowbtn" data-open="${esc(o._id)}" tabindex="0"><td><b style="font-family:ui-monospace,monospace">${esc(o.code)}</b></td><td>${esc(o.name)}</td><td><span class="tag ${o.type==="delivery"?"t-del":o.type==="dinein"?"c-arrived":"t-pick"}">${o.type==="delivery"?"🛵 Delivery":o.type==="dinein"?"🍽️ Dine-in":"🛍️ Pickup"}</span></td><td><small>${(o.items||[]).map(i=>i.q+"× "+esc(i.n)).join(", ")}${o.type==="dinein"?" · ₱"+o.fee+" fee deducted":""}</small></td><td>${doneAt(o)}</td><td style="text-align:right"><b>${peso(o.total)}</b></td></tr>`).join("")||`<tr><td colspan="6" class="note">None yet</td></tr>`;
   const rs=[...RES].sort((a,b)=>(a.date+to24(a.time)).localeCompare(b.date+to24(b.time)));
-  const RL={verify:"Check payment",confirmed:"Confirmed",arrived:"Dining · ₱200 to deduct",billed:"₱200 deducted",payfail:"Payment not received",noshow:"No-show"};
+  const RL={verify:"Check payment",confirmed:"Confirmed",arrived:"Seated · take order",dining:"Eating · bill pending",billed:"Paid · ₱200 deducted",payfail:"Payment not received",noshow:"No-show"};
   $("#rRows").innerHTML=rs.map(r=>`<tr class="rowbtn" data-open="${esc(r._id)}" tabindex="0"><td><b style="font-family:ui-monospace,monospace">${esc(r.code)}</b>${r.unreadStaff?`<span class="unread">${r.unreadStaff} new</span>`:""}</td><td><b>${esc(r.name)}</b><small>${r.note?esc(r.note):"…"+esc(r.mobile.slice(-4))}</small></td><td><b>${fmtD(r.date)}</b><small>${esc(r.time)}</small></td><td>${r.pax}</td><td>${peso(r.fee)}</td><td><span class="tag c-${r.status}">${RL[r.status]||r.status}</span></td></tr>`).join("")||`<tr><td colspan="6" class="note">No reservations yet.</td></tr>`;
   if(sel)drawPanel(false);
 }
@@ -313,7 +313,7 @@ function drawPanel(opening){
     body+=proof+`<div class="actions">${orderActions(o)}</div>`;
   }else{const r=rec;
     body+=`<div class="box"><h4>Booking</h4><div class="row"><span>Name</span><b>${esc(r.name)}</b></div><div class="row"><span>Mobile</span><b>${mob(r.mobile)}</b></div><div class="row"><span>Date</span><b>${fmtD(r.date)}</b></div><div class="row"><span>Time</span><b>${esc(r.time)}</b></div><div class="row"><span>Guests</span><b>${r.pax}</b></div>${r.note?`<div class="row"><span>Request</span><b style="text-align:right">${esc(r.note)}</b></div>`:""}<div class="row tot"><span>Reservation fee paid</span><span>${peso(r.fee)}</span></div><p class="note">Deduct from the bill when they dine in. Non-refundable only if no-show.</p></div>`;
-    body+=["arrived","billed"].includes(r.status)?`<div class="actions">${resActions(r)}</div>`+proof:proof+`<div class="actions">${resActions(r)}</div>`;}
+    body+=["arrived","dining","billed"].includes(r.status)?`<div class="actions">${resActions(r)}</div>`+proof:proof+`<div class="actions">${resActions(r)}</div>`;}
   const first=rec.name.split(" ")[0];
   body+=`<div class="box"><h4>Messages with ${esc(first)}</h4><div class="thread" id="thr">${selMsgs.map(m=>`<div class="bub ${m.from}">${esc(m.text)}<small>${m.from==="customer"?esc(first)+" · ":""}${tm(m.t)}</small></div>`).join("")||`<p class="note" style="text-align:center">No messages yet.</p>`}</div>
     <div class="quick">${(isR?["See you po! 😊","May parking po kami sa likod."]:["Noted po! 😊","Mga 10 minutes pa po.","Salamat po!"]).map(q=>`<button type="button" data-q>${q}</button>`).join("")}</div>
@@ -332,16 +332,25 @@ function orderActions(o){
 function resActions(r){
   if(r.status==="verify"||r.status==="payfail")return`<div class="two"><button class="btn btn-ok big" data-act="rpaid">✓ Payment received</button><button class="btn btn-bad big" data-act="nopay">✗ Not received</button></div>${failForm()}`;
   if(r.status==="confirmed")return`<div class="two"><button class="btn btn-green big" data-act="arrived">✓ Guest arrived</button><button class="btn btn-ghost big" data-act="noshow">No-show</button></div><p class="note">Check that the code the guest shows is <b>${esc(r.code)}</b>. The ₱200 will be deducted when they pay their bill.</p>`;
-  if(r.status==="arrived"){const cart=bills[r._id]||(bills[r._id]={});const cats=[...new Set(MENU.map(m=>m.cat))];
-    return`<div class="billcalc"><b>🍽️ Bill-out: add what the guests ordered</b>
-    <div class="bm" id="bm">${cats.map(c=>`<h5>${c}</h5>`+MENU.filter(m=>m.cat===c).map(m=>`<div class="bmi"><span class="e" style="background:${m.c}" aria-hidden="true">${m.e}</span><span class="n">${m.n}<small>${peso(m.p)}</small></span><div class="bq"><button type="button" data-bdec="${m.id}" aria-label="Remove one ${m.n}">−</button><span>${cart[m.id]||0}</span><button type="button" data-binc="${m.id}" class="${cart[m.id]?"on":""}" aria-label="Add one ${m.n}">+</button></div></div>`).join("")).join("")}</div>
-    <div class="blines" id="blines"></div>
-    <div class="pay"><span>Food total</span><span id="bSub">₱0</span></div>
+  if(r.status==="arrived"||(r.status==="dining"&&adding[r._id]))return picker(r);
+  if(r.status==="dining"){const sub=(r.items||[]).reduce((t,i)=>t+i.p*i.q,0);
+    return`<div class="billcalc"><b>🍳 Order sent to kitchen</b>
+    <div class="blines">${(r.items||[]).map(i=>`<div><span>${i.q} × ${esc(i.n)}</span><b>${peso(i.p*i.q)}</b></div>`).join("")}</div>
+    <button class="btn btn-ghost" data-act="addmore" type="button">+ Add more items</button>
+    <div style="border-top:1px dashed var(--line);margin-top:4px;padding-top:10px;display:grid;gap:8px">
+    <b>💵 Bill-out</b>
+    <div class="pay"><span>Food total</span><span>${peso(sub)}</span></div>
     <div class="pay" style="color:var(--ok)"><span>Less reservation fee</span><span>−${peso(r.fee)}</span></div>
-    <div class="pay" style="font-size:22px;border-top:1px dashed var(--line);padding-top:8px"><span>Guest pays</span><span id="toPay">₱0</span></div>
-    <button class="btn btn-green big" data-act="billed" type="button">✓ Deduct ₱200 and close bill</button></div>`}
+    <div class="pay" style="font-size:22px;border-top:1px dashed var(--line);padding-top:8px"><span>Guest pays</span><span>${peso(Math.max(0,sub-r.fee))}</span></div>
+    <button class="btn btn-green big" data-act="billed" type="button">✓ Payment received · close bill</button></div></div>`}
   if(r.status==="billed")return`<div class="box"><h4>Final bill</h4>${(r.items||[]).map(i=>`<div class="row"><span>${i.q} × ${esc(i.n)}</span><b>${peso(i.p*i.q)}</b></div>`).join("")}<div class="row" style="border-top:1px dashed var(--line);padding-top:6px"><span>Food total</span><b>${peso(r.bill)}</b></div><div class="row" style="color:var(--ok)"><span>Less reservation fee</span><b>−${peso(r.fee)}</b></div><div class="row tot"><span>Guest paid</span><span>${peso(Math.max(0,r.bill-r.fee))}</span></div></div><p class="note" style="text-align:center">Bill closed. 💚</p>`;
   return`<p class="note" style="text-align:center">Marked as no-show. The ₱200 fee is non-refundable.</p>`}
+function picker(r){const cart=bills[r._id]||(bills[r._id]={});const cats=[...new Set(MENU.map(m=>m.cat))];const more=r.status==="dining";
+  return`<div class="billcalc"><b>${more?"➕ Add more items":"📝 Take the guests' order"}</b>
+    <div class="bm" id="bm">${cats.map(c=>`<h5>${c}</h5>`+MENU.filter(m=>m.cat===c).map(m=>`<div class="bmi"><span class="e" style="background:${m.c}" aria-hidden="true">${m.e}</span><span class="n">${m.n}<small>${peso(m.p)}</small></span><div class="bq"><button type="button" data-bdec="${m.id}" aria-label="Remove one ${m.n}">−</button><span>${cart[m.id]||0}</span><button type="button" data-binc="${m.id}" class="${cart[m.id]?"on":""}" aria-label="Add one ${m.n}">+</button></div></div>`).join("")).join("")}</div>
+    <div class="blines" id="blines"></div>
+    <div class="pay"><span>${more?"Adding":"Order total"}</span><span id="bSub">₱0</span></div>
+    <div class="${more?"two":""}">${more?`<button class="btn btn-ghost big" data-act="cancelmore" type="button">Cancel</button>`:""}<button class="btn btn-red big" data-act="sendorder" type="button">🍳 Send to kitchen</button></div></div>`}
 function failForm(){return`<div class="reason" id="reason" hidden><label class="note" for="why">Tell the customer why</label><select id="why">${REASONS.map(r=>`<option>${r}</option>`).join("")}<option value="other">Other…</option></select><input id="whyOther" placeholder="Type the reason" hidden><button class="btn btn-red" data-act="sendfail" type="button">Send notice to customer</button></div>`}
 function wire(rec){
   $$("#pb [data-act]").forEach(b=>b.onclick=()=>act(b.dataset.act,rec,b));
@@ -350,7 +359,7 @@ function wire(rec){
   if($("#bm")){const cart=bills[rec._id]||(bills[rec._id]={});
     const upd=()=>{const lines=Object.entries(cart).filter(([,q])=>q>0);const sub=lines.reduce((s,[id,q])=>s+MENU.find(m=>m.id===id).p*q,0);
       $("#blines").innerHTML=lines.map(([id,q])=>{const m=MENU.find(x=>x.id===id);return`<div><span>${q} × ${m.n}</span><b>${peso(m.p*q)}</b></div>`}).join("")||`<span class="note">No items yet. Tap + to add.</span>`;
-      $("#bSub").textContent=peso(sub);$("#toPay").textContent=peso(Math.max(0,sub-rec.fee));
+      $("#bSub").textContent=peso(sub);
       MENU.forEach(m=>{const row=$(`#bm [data-binc="${m.id}"]`);if(row){row.classList.toggle("on",!!cart[m.id]);row.previousElementSibling.textContent=cart[m.id]||0}})};
     $("#bm").onclick=e=>{const i=e.target.closest("[data-binc]"),d=e.target.closest("[data-bdec]");if(i)cart[i.dataset.binc]=(cart[i.dataset.binc]||0)+1;if(d&&cart[d.dataset.bdec]){cart[d.dataset.bdec]--;if(!cart[d.dataset.bdec])delete cart[d.dataset.bdec]}if(i||d)upd()};
     upd()}
@@ -370,9 +379,14 @@ async function act(a,rec,btn){
     log.push({s:nx,t:now});btn.disabled=true;
     if(await set(id,{status:nx,log},txt)){toast({paid:"Payment confirmed. Customer notified.",cooking:"Customer sees: Cooking",ready:"Customer notified: ready",done:"Order completed"}[a]);if(a==="done"){toSheet("order",rec);closePanel()}}else btn.disabled=false;return}
   if(a==="rpaid"){if(await set(id,{status:"confirmed"},`Payment received ✓ Your table is confirmed. Show code ${rec.code} when you arrive.`))toast("Table confirmed. Guest notified.");return}
-  if(a==="arrived"){if(await set(id,{status:"arrived"},"Welcome to Hapag Kitchen! You're checked in. Order whenever you're ready. Show your code when you pay and we'll deduct your ₱200. 🍽️"))toast("Guest checked in");return}
-  if(a==="billed"){const cart=bills[id]||{};const items=Object.entries(cart).filter(([,q])=>q>0).map(([mid,q])=>{const m=MENU.find(x=>x.id===mid);return{id:mid,n:m.n,p:m.p,q}});const v=items.reduce((s,i)=>s+i.p*i.q,0);if(!v)return toast("Please add what the guests ordered.");
-    if(await set(id,{status:"billed",bill:v,items,billedAt:now},`Your ₱${rec.fee} reservation fee was deducted from your bill of ${peso(v)}. You paid ${peso(Math.max(0,v-rec.fee))}. Thank you for dining with us! 💚`)){toast("₱200 deducted. Bill closed.");toSheet("dinein",{...rec,items},{bill:v});delete bills[id]}return}
+  if(a==="arrived"){if(await set(id,{status:"arrived"},"Welcome to Hapag Kitchen! You're checked in. 🍽️ Our staff will take your order. Your ₱200 will be deducted from your bill."))toast("Guest checked in");return}
+  if(a==="addmore"){adding[id]=true;bills[id]={};panelSig="";drawPanel(false);return}
+  if(a==="cancelmore"){delete adding[id];delete bills[id];panelSig="";drawPanel(false);return}
+  if(a==="sendorder"){const cart=bills[id]||{};const add=Object.entries(cart).filter(([,q])=>q>0).map(([mid,q])=>{const m=MENU.find(x=>x.id===mid);return{id:mid,n:m.n,p:m.p,q}});if(!add.length)return toast("Tap + to add what the guests ordered.");
+    const items=[...(rec.items||[]).map(i=>({...i}))];add.forEach(x=>{const f=items.find(i=>i.id===x.id);f?f.q+=x.q:items.push(x)});
+    btn.disabled=true;if(await set(id,{status:"dining",items},`${rec.status==="dining"?"Added to your order":"Your order is in the kitchen"} 🍳: ${add.map(i=>i.q+"× "+i.n).join(", ")}`)){delete bills[id];delete adding[id];panelSig="";toast("Sent to kitchen")}else btn.disabled=false;return}
+  if(a==="billed"){const items=rec.items||[];const v=items.reduce((t,i)=>t+i.p*i.q,0);if(!v)return toast("No items in this order yet.");
+    btn.disabled=true;if(await set(id,{status:"billed",bill:v,items,billedAt:now},`Thank you for dining with us! 💚 Food total ${peso(v)} less your ₱${rec.fee} reservation fee = ${peso(Math.max(0,v-rec.fee))} paid.`)){toast("Bill closed · ₱200 deducted");toSheet("dinein",{...rec,items},{bill:v})}else btn.disabled=false;return}
   if(a==="noshow"){if(!btn.dataset.arm){btn.dataset.arm="1";btn.textContent="Tap again to confirm";return}
     if(await set(id,{status:"noshow"},"Your reservation has expired after the 15-minute grace period. Since you didn't show up, the ₱200 reservation fee is non-refundable."))toast("Marked as no-show");return}
 }
