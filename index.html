@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Counter | Hapag Kitchen (sample)</title>
+<title>Counter | Hapag Kitchen</title>
 <meta name="claude:search" content="Staff-only counter dashboard for a sample restaurant: a PIN screen, then a board of orders by stage (check payment, preparing, cooking, ready), payment screenshot and reference check with received or not received buttons that notify the customer, one-tap status updates, a reply inbox per order, and a reservations list with booking code check-in.">
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.1}
 .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
 .btn.big{padding:14px 18px;font-size:15.5px;width:100%}
 /* pin */
-.pin{min-height:calc(100vh - 34px);display:grid;place-items:center;background:var(--green);padding:20px}
+.pin{min-height:100vh;display:grid;place-items:center;background:var(--green);padding:20px}
 .pin form{background:#fff;border-radius:24px;padding:28px;width:100%;max-width:360px;display:grid;gap:14px;text-align:center}
 .pin h1{font-size:26px}
 .pin input{text-align:center;font-size:28px;letter-spacing:.4em;border:1.5px solid var(--line);border-radius:14px;padding:12px;width:100%}
@@ -147,7 +147,6 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
 </style>
 </head>
 <body>
-<div class="demo-bar"><b>Portfolio project</b> · Sample counter dashboard for Hapag Kitchen. Staff accounts only.</div>
 
 <div class="pin" id="pin">
   <form id="pinForm" novalidate>
@@ -167,7 +166,7 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
   <div class="top"><div class="in">
     <div class="logo"><i>🍲</i>Hapag Kitchen <small>Counter</small></div>
     <div class="tabs" role="tablist"><button role="tab" id="tabO" aria-selected="true" aria-controls="ordersView">🧾 Orders <span class="pill" id="pO">0</span></button><button role="tab" id="tabW" aria-selected="false" aria-controls="walkView">🚶 Walk-in <span class="pill" id="pW" hidden>0</span></button><button role="tab" id="tabR" aria-selected="false" aria-controls="resView">📅 Reservations <span class="pill" id="pR">0</span></button><button role="tab" id="tabM" aria-selected="false" aria-controls="menuView">📋 Menu</button></div>
-    <div class="right"><span class="live"><i></i>Live</span><button class="btn btn-ghost" id="reset" type="button">Add sample orders</button><button class="btn btn-bad" id="wipe" type="button">Clear today's records</button><button class="btn btn-ghost" id="lock" type="button">Sign out</button></div>
+    <div class="right"><span class="live"><i></i>Live</span><button class="btn btn-bad" id="wipe" type="button">Clear today's records</button><button class="btn btn-ghost" id="lock" type="button">Sign out</button></div>
   </div></div>
   <main>
     <div class="kpis k3"><div class="kpi"><small>🧾 Pickup & delivery orders today</small><b id="kOrders">0</b><em id="kOrdersSub"></em></div><div class="kpi"><small>🍽️ Dine-in today</small><b id="kRes">0</b><em id="kResSub"></em></div><div class="kpi kgreen"><small>💰 Total sales today</small><b id="kSales">₱0</b><em id="kSalesSub"></em></div></div>
@@ -211,7 +210,7 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
   <p style="font-size:14px">This deletes <b id="wipeSum"></b>. It can't be undone.</p>
   <p class="note">Kept: reservations for the coming days, and the menu.</p>
   <label class="note" for="wipePin">Manager PIN</label><input id="wipePin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
-  <p class="note">Demo manager PIN: 1234</p>
+  
   <div class="two"><button class="btn btn-ghost big" id="wipeNo" type="button">Cancel</button><button class="btn btn-bad big" id="wipeGo" type="button">Delete today's records</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -287,7 +286,7 @@ function listen(){
 setInterval(()=>{if(!$("#app").hidden)render()},30000);
 
 /* sample data */
-$("#reset").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Tap again to add";setTimeout(()=>{delete b.dataset.arm;b.textContent="Add sample orders"},3000);return}
+const _noReset=async e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Tap again to add";setTimeout(()=>{delete b.dataset.arm;b.textContent="Add sample orders"},3000);return}
   delete b.dataset.arm;b.textContent="Adding…";const d=seed();const batch=writeBatch(fs);
   for(const[k,list]of[["orders",d.orders],["reservations",d.res]])for(const r of list){const{msgs,...rest}=r;const ref=doc(fs,k,ID(r));batch.set(ref,{...rest,pay:{...rest.pay,proof:""}});(msgs||[]).filter(m=>m.from!=="system"||msgs.indexOf(m)>0).forEach((m,i)=>batch.set(doc(collection(ref,"msgs")),m))}
   try{await batch.commit();toast("Sample orders added")}catch(err){console.error(err);toast("Couldn't add samples.")}b.textContent="Add sample orders"};
@@ -330,7 +329,7 @@ function render(){
   const unread=ORDERS.reduce((s,o)=>s+(o.unreadStaff||0),0)+RES.reduce((s,r)=>s+(r.unreadStaff||0),0);
   $("#pO").textContent=ORDERS.filter(o=>o.status!=="done"&&o.type!=="dinein"&&live(o)).length;
   const pr=RES.filter(r=>r.status==="verify").length;$("#pR").textContent=pr;$("#pR").hidden=!pr;
-  document.title=(unread?`(${unread}) `:"")+"Counter | Hapag Kitchen (sample)";
+  document.title=(unread?`(${unread}) `:"")+"Counter | Hapag Kitchen";
   $("#board").innerHTML=COLS.map(([k,lab,sts])=>{const list=ORDERS.filter(o=>sts.includes(o.status)&&o.type!=="dinein"&&live(o)).sort((a,b)=>a.created-b.created);
     return`<div class="col"><h2>${lab}<span>${list.length}</span></h2>${list.length?list.map(card).join(""):`<p class="emptyc">${k==="pay"?"No payments to check 🎉":"Nothing here yet"}</p>`}</div>`}).join("");
   const dine=RES.filter(r=>r.status==="billed"&&((r.billedAt||0)>=startOfDay()||(r.void&&r.void.at>=startOfDay()))).map(r=>({...r,type:"dinein",total:r.bill,log:[{s:"done",t:r.billedAt}]}));
@@ -440,7 +439,7 @@ function resActions(r){
   if(r.status==="dining"){const sub=(r.items||[]).reduce((t,i)=>t+i.p*i.q,0);
     return`<div class="billcalc"><b>🍳 Order sent to kitchen</b>
     <div class="blines">${(r.items||[]).map((i,ix)=>`<div style="align-items:center"><span>${i.q} × ${esc(i.n)}</span><span style="display:flex;gap:8px;align-items:center"><b>${peso(i.p*i.q)}</b><button type="button" class="voidbtn" style="padding:2px 4px;font-size:12.5px" data-act="ivoid" data-ix="${ix}">Void</button></span></div>`).join("")}</div>
-    <div class="voidbox" id="ivForm" hidden><h4>🚫 Void item · manager approval</h4><div class="row"><span>Item</span><b id="ivName"></b></div><label class="note" for="ivQty">How many to void</label><input id="ivQty" inputmode="numeric" value="1"><label class="note" for="ivWhy">Reason</label><select id="ivWhy">${VREASONS.map(x=>`<option>${x}</option>`).join("")}</select><label class="note" for="ivPin">Manager PIN</label><input id="ivPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><p class="note">Demo manager PIN: 1234</p><button class="btn btn-bad big" data-act="ivgo" type="button">Confirm void</button></div>
+    <div class="voidbox" id="ivForm" hidden><h4>🚫 Void item · manager approval</h4><div class="row"><span>Item</span><b id="ivName"></b></div><label class="note" for="ivQty">How many to void</label><input id="ivQty" inputmode="numeric" value="1"><label class="note" for="ivWhy">Reason</label><select id="ivWhy">${VREASONS.map(x=>`<option>${x}</option>`).join("")}</select><label class="note" for="ivPin">Manager PIN</label><input id="ivPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button class="btn btn-bad big" data-act="ivgo" type="button">Confirm void</button></div>
     ${(r.voids||[]).length?`<div class="blines" style="color:var(--muted)">${r.voids.map(v=>`<div><span style="text-decoration:line-through">${v.q} × ${esc(v.n)}</span><small>VOID · ${esc(v.reason)}</small></div>`).join("")}</div>`:""}
     <button class="btn btn-ghost" data-act="addmore" type="button">+ Add more items</button>
     <div style="border-top:1px dashed var(--line);margin-top:4px;padding-top:10px;display:grid;gap:8px">
@@ -501,7 +500,7 @@ function voidSection(rec,isR){
   <div class="voidbox" id="voidForm" hidden><h4>🚫 Void ${isR?"bill":"order"} · manager approval</h4>
     <label class="note" for="vWhy">Reason</label><select id="vWhy">${VREASONS.map(r=>`<option>${r}</option>`).join("")}</select>
     <label class="note" for="vPin">Manager PIN</label><input id="vPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
-    <p class="note">Demo manager PIN: 1234</p>
+    
     <button class="btn btn-bad big" data-act="voidgo" type="button">Confirm void</button></div>`}
 function failForm(){return`<div class="reason" id="reason" hidden><label class="note" for="why">Tell the customer why</label><select id="why">${REASONS.map(r=>`<option>${r}</option>`).join("")}<option value="other">Other…</option></select><input id="whyOther" placeholder="Type the reason" hidden><button class="btn btn-red" data-act="sendfail" type="button">Send notice to customer</button></div>`}
 function wire(rec){
