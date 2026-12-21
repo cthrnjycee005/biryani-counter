@@ -167,7 +167,7 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
   <div class="top"><div class="in">
     <div class="logo"><i>🍲</i>Hapag Kitchen <small>Counter</small></div>
     <div class="tabs" role="tablist"><button role="tab" id="tabO" aria-selected="true" aria-controls="ordersView">🧾 Orders <span class="pill" id="pO">0</span></button><button role="tab" id="tabW" aria-selected="false" aria-controls="walkView">🚶 Walk-in <span class="pill" id="pW" hidden>0</span></button><button role="tab" id="tabR" aria-selected="false" aria-controls="resView">📅 Reservations <span class="pill" id="pR">0</span></button><button role="tab" id="tabM" aria-selected="false" aria-controls="menuView">📋 Menu</button></div>
-    <div class="right"><span class="live"><i></i>Live</span><button class="btn btn-ghost" id="reset" type="button">Add sample orders</button><button class="btn btn-bad" id="wipe" type="button">Clear all records</button><button class="btn btn-ghost" id="lock" type="button">Sign out</button></div>
+    <div class="right"><span class="live"><i></i>Live</span><button class="btn btn-ghost" id="reset" type="button">Add sample orders</button><button class="btn btn-bad" id="wipe" type="button">Clear today's records</button><button class="btn btn-ghost" id="lock" type="button">Sign out</button></div>
   </div></div>
   <main>
     <div class="kpis k3"><div class="kpi"><small>🧾 Pickup & delivery orders today</small><b id="kOrders">0</b><em id="kOrdersSub"></em></div><div class="kpi"><small>🍽️ Dine-in today</small><b id="kRes">0</b><em id="kResSub"></em></div><div class="kpi kgreen"><small>💰 Total sales today</small><b id="kSales">₱0</b><em id="kSalesSub"></em></div></div>
@@ -205,6 +205,14 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
     <div class="ptabs" id="posTabs" role="group" aria-label="Menu categories"></div><div class="pgrid" id="posGrid"></div></div>
   <div class="right"><div class="rh"><b id="posRTitle">New order</b><small id="posRSub"></small></div><div class="rl" id="posLines"></div>
     <div class="rf"><div class="wfields" id="posWalk" hidden><label for="posTable">Table number</label><input id="posTable" inputmode="numeric" placeholder="e.g. 5" maxlength="3"><label>Payment</label><div class="paym" id="posPay" role="group" aria-label="Payment method"><button type="button" data-pm="Cash" aria-pressed="true">💵 Cash</button><button type="button" data-pm="GCash" aria-pressed="false">GCash</button><button type="button" data-pm="Maya" aria-pressed="false">Maya</button></div><div id="cashBox" class="wfields"><label for="posCash">Cash received</label><input id="posCash" inputmode="numeric" placeholder="₱0"><div class="chg"><span>Change</span><span id="posChange">₱0</span></div></div></div><div class="t"><span>Total</span><span id="posTot">₱0</span></div><button class="btn btn-red big" id="posSend" type="button">🍳 Send to kitchen</button></div></div>
+</div></div>
+<div class="pos" id="wipeDlg" role="dialog" aria-modal="true" aria-labelledby="wipeT"><div class="voidbox" style="background:#fff;max-width:420px;width:100%;padding:22px;border-radius:20px">
+  <h4 id="wipeT" style="font-size:14px">🗑️ Clear today's records · manager only</h4>
+  <p style="font-size:14px">This deletes <b id="wipeSum"></b>. It can't be undone.</p>
+  <p class="note">Kept: reservations for the coming days, and the menu.</p>
+  <label class="note" for="wipePin">Manager PIN</label><input id="wipePin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+  <p class="note">Demo manager PIN: 1234</p>
+  <div class="two"><button class="btn btn-ghost big" id="wipeNo" type="button">Cancel</button><button class="btn btn-bad big" id="wipeGo" type="button">Delete today's records</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -284,13 +292,16 @@ $("#reset").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.arm){b.datas
   for(const[k,list]of[["orders",d.orders],["reservations",d.res]])for(const r of list){const{msgs,...rest}=r;const ref=doc(fs,k,ID(r));batch.set(ref,{...rest,pay:{...rest.pay,proof:""}});(msgs||[]).filter(m=>m.from!=="system"||msgs.indexOf(m)>0).forEach((m,i)=>batch.set(doc(collection(ref,"msgs")),m))}
   try{await batch.commit();toast("Sample orders added")}catch(err){console.error(err);toast("Couldn't add samples.")}b.textContent="Add sample orders"};
 
-$("#wipe").onclick=async e=>{const b=e.currentTarget;
-  if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Delete ALL? Tap again";setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent="Clear all records"}},4000);return}
-  delete b.dataset.arm;b.disabled=true;b.textContent="Clearing…";closePanel();let n=0;
-  try{for(const k of["orders","reservations"]){const snap=await getDocs(collection(fs,k));
-      for(const d of snap.docs){try{const ms=await getDocs(collection(d.ref,"msgs"));for(const m of ms.docs)await deleteDoc(m.ref)}catch(e){}await deleteDoc(d.ref);n++}}
-    toast(n+" records cleared")}catch(err){console.error(err);toast("Couldn't clear everything. Try again.")}
-  b.disabled=false;b.textContent="Clear all records"};
+function todayRecs(){const sod=startOfDay(),t=(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());
+  const o=ORDERS.filter(x=>x.created>=sod);const r=RES.filter(x=>x.date===t||(x.arrivedAt||x.billedAt||0)>=sod||(x.date<t&&x.created>=sod));return{o,r}}
+$("#wipe").onclick=()=>{const{o,r}=todayRecs();$("#wipeSum").textContent=`${o.length} order${o.length===1?"":"s"} and ${r.length} reservation${r.length===1?"":"s"} from today`;$("#wipePin").value="";$("#wipeDlg").classList.add("open");setTimeout(()=>$("#wipePin").focus(),30)};
+$("#wipeNo").onclick=()=>$("#wipeDlg").classList.remove("open");
+$("#wipeDlg").onclick=e=>{if(e.target.id==="wipeDlg")$("#wipeDlg").classList.remove("open")};
+$("#wipeGo").onclick=async()=>{const pin=$("#wipePin").value;if(!pin||!(await pinOk(pin))){$("#wipePin").value="";$("#wipePin").focus();return toast("Wrong manager PIN.")}
+  const b=$("#wipeGo");b.disabled=true;b.textContent="Deleting…";closePanel();const{o,r}=todayRecs();let n=0;
+  try{for(const[k,list]of[["orders",o],["reservations",r]])for(const x of list){const ref=doc(fs,k,x._id);try{const ms=await getDocs(collection(ref,"msgs"));for(const m of ms.docs)await deleteDoc(m.ref)}catch(e){}await deleteDoc(ref);n++}
+    toast(n+" records from today cleared");$("#wipeDlg").classList.remove("open")}catch(err){console.error(err);toast("Couldn't clear everything. Try again.")}
+  b.disabled=false;b.textContent="Delete today's records"};
 /* ---------- tabs ---------- */
 $("#tabO").onclick=()=>setTab("orders");$("#tabR").onclick=()=>setTab("res");$("#tabW").onclick=()=>setTab("walk");$("#tabM").onclick=()=>setTab("menu");
 function setTab(t){$("#tabO").setAttribute("aria-selected",t==="orders");$("#tabR").setAttribute("aria-selected",t==="res");$("#tabW").setAttribute("aria-selected",t==="walk");$("#ordersView").hidden=t!=="orders";$("#resView").hidden=t!=="res";$("#walkView").hidden=t!=="walk";$("#tabM").setAttribute("aria-selected",t==="menu");$("#menuView").hidden=t!=="menu";render()}
