@@ -110,7 +110,7 @@ td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
 tr.rowbtn{cursor:pointer}tr.rowbtn:hover td{background:#FCF9F3}
 td b{display:block}td small{color:var(--muted)}
-.c-verify{background:#FFF1DA;color:#9A6512}.c-confirmed{background:#E3F3E9;color:var(--ok)}.c-arrived{background:#E7EEF8;color:var(--blue)}.c-payfail{background:#FDECEA;color:var(--bad)}.c-noshow{background:var(--cream2);color:var(--ink2)}.c-billed{background:#E3F3E9;color:var(--ok)}.c-dining{background:#FDE7DF;color:var(--tomato2)}.billcalc{display:grid;gap:8px;background:#EFF8F2;border-radius:12px;padding:12px}.billcalc input{border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:18px;width:100%}.billcalc .pay{display:flex;justify-content:space-between;font-weight:700;font-size:18px}.bm{display:grid;gap:6px;max-height:300px;overflow:auto;background:#fff;border-radius:10px;padding:6px}.bm h5{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 4px 2px}.bmi{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}.bmi:last-child{border-bottom:0}.bmi .e{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}.bmi .n{flex:1}.bmi .n small{display:block;color:var(--muted)}.bq{display:flex;align-items:center;gap:4px}.bq button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:16px}.bq span{min-width:20px;text-align:center;font-weight:700}.bq button.on{background:var(--green);border-color:var(--green);color:#fff}.blines{display:grid;gap:4px;font-size:14px}.blines div{display:flex;justify-content:space-between}
+.c-verify{background:#FFF1DA;color:#9A6512}.c-confirmed{background:#E3F3E9;color:var(--ok)}.c-arrived{background:#E7EEF8;color:var(--blue)}.c-payfail{background:#FDECEA;color:var(--bad)}.c-cancelled{background:var(--cream2);color:var(--ink2);text-decoration:line-through}.c-noshow{background:var(--cream2);color:var(--ink2)}.c-billed{background:#E3F3E9;color:var(--ok)}.c-dining{background:#FDE7DF;color:var(--tomato2)}.billcalc{display:grid;gap:8px;background:#EFF8F2;border-radius:12px;padding:12px}.billcalc input{border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:18px;width:100%}.billcalc .pay{display:flex;justify-content:space-between;font-weight:700;font-size:18px}.bm{display:grid;gap:6px;max-height:300px;overflow:auto;background:#fff;border-radius:10px;padding:6px}.bm h5{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:6px 4px 2px}.bmi{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}.bmi:last-child{border-bottom:0}.bmi .e{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}.bmi .n{flex:1}.bmi .n small{display:block;color:var(--muted)}.bq{display:flex;align-items:center;gap:4px}.bq button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:16px}.bq span{min-width:20px;text-align:center;font-weight:700}.bq button.on{background:var(--green);border-color:var(--green);color:#fff}.blines{display:grid;gap:4px;font-size:14px}.blines div{display:flex;justify-content:space-between}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:14.5px;opacity:0;transition:.25s;z-index:80;pointer-events:none}
 .toast.show{opacity:1}
 @media(max-width:1100px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -471,10 +471,10 @@ function listen(){
   unsubs.push(onSnapshot(collection(fs,"menu"),q=>{const L=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.sort??999)-(b.sort??999));MENU_LIVE=L.length>0;MENU=MENU_LIVE?L:DEFAULT_MENU;drawMenuAdmin();if($("#pos").classList.contains("open"))drawPos()},err=>console.error(err)));
   unsubs.push(onSnapshot(query(collection(fs,"orders"),orderBy("created","desc"),limit(200)),q=>{
     if(ready.o)q.docChanges().forEach(c=>{if(c.type==="added")toast("New order "+c.doc.data().code+" 🔔")});
-    ORDERS=q.docs.map(d=>({...d.data(),_id:d.id}));ready.o=true;render()},err=>{console.error(err);toast("Can't load orders. Check that this account is allowed in the security rules.")}));
+    ORDERS=q.docs.map(d=>({...d.data(),_id:d.id}));ready.o=true;render();autoCancel()},err=>{console.error(err);toast("Can't load orders. Check that this account is allowed in the security rules.")}));
   unsubs.push(onSnapshot(query(collection(fs,"reservations"),orderBy("created","desc"),limit(200)),q=>{
     if(ready.r)q.docChanges().forEach(c=>{if(c.type==="added")toast("New reservation "+c.doc.data().code+" 🔔")});
-    RES=q.docs.map(d=>({...d.data(),_id:d.id}));ready.r=true;render()},err=>console.error(err)));
+    RES=q.docs.map(d=>({...d.data(),_id:d.id}));ready.r=true;render();autoCancel()},err=>console.error(err)));
 }
 setInterval(()=>{if(!$("#app").hidden)render()},30000);
 
@@ -521,7 +521,7 @@ function render(){
   $("#kOrders").textContent=todayPD.length;
   $("#kOrdersSub").innerHTML=`🛍️ ${todayPD.filter(o=>o.type==="pickup").length} pickup · 🛵 ${todayPD.filter(o=>o.type==="delivery").length} delivery`;
   const sod=startOfDay(),cameToday=r=>(r.arrivedAt||r.billedAt||0)>=sod;
-  const resT=RES.filter(r=>(r.date===todayISO&&!["payfail","noshow"].includes(r.status))||cameToday(r));
+  const resT=RES.filter(r=>(r.date===todayISO&&!["payfail","noshow","cancelled"].includes(r.status))||cameToday(r));
   const inT=resT.filter(r=>["arrived","dining","billed"].includes(r.status)&&(cameToday(r)||r.date===todayISO));
   $("#kRes").textContent=walkT.length+resT.length;
   $("#kResSub").innerHTML=`🚶 ${walkT.length} walk-in · 📅 ${resT.length} reserved (${inT.length} arrived)`;
@@ -544,7 +544,7 @@ function render(){
   const doneAt=o=>{const l=(o.log||[]).filter(x=>x.s==="done").pop();return l?tm(l.t):"—"};
   $("#doneRows").innerHTML=done.map(o=>`<tr class="rowbtn${o.void?" voided":""}" data-open="${esc(o._id)}" tabindex="0"><td><b style="font-family:ui-monospace,monospace">${esc(o.code)}</b></td><td>${esc(o.name)}</td><td><span class="tag ${o.type==="delivery"?"t-del":o.type==="dinein"?"c-arrived":"t-pick"}">${o.type==="delivery"?"🛵 Delivery":o.type==="dinein"?(o.table?"🍽️ Table "+esc(o.table):"📅 Reserved dine-in"):"🛍️ Pickup"}</span></td><td><small>${(o.items||[]).map(i=>i.q+"× "+esc(i.n)).join(", ")}${o.type==="dinein"&&!o.table?" · ₱"+o.fee+" fee deducted":""}</small></td><td>${o.void?`<span class="tag t-bad">VOID</span>`:doneAt(o)}</td><td style="text-align:right"><b class="amt">${peso(o.total)}</b></td></tr>`).join("")||`<tr><td colspan="6" class="note">None yet</td></tr>`;
   const rs=[...RES].sort((a,b)=>(a.date+to24(a.time)).localeCompare(b.date+to24(b.time)));
-  const RL={verify:"Check payment",confirmed:"Confirmed",arrived:"Seated · take order",dining:"Eating · bill pending",billed:"Paid · ₱200 deducted",payfail:"Payment not received",noshow:"No-show"};
+  const RL={cancelled:"Cancelled · no payment",verify:"Check payment",confirmed:"Confirmed",arrived:"Seated · take order",dining:"Eating · bill pending",billed:"Paid · ₱200 deducted",payfail:"Payment not received",noshow:"No-show"};
   $("#rRows").innerHTML=rs.map(r=>`<tr class="rowbtn" data-open="${esc(r._id)}" tabindex="0"><td><b style="font-family:ui-monospace,monospace">${esc(r.code)}</b>${r.unreadStaff?`<span class="unread">${r.unreadStaff} new</span>`:""}</td><td><b>${esc(r.name)}</b><small>${r.note?esc(r.note):"…"+esc(r.mobile.slice(-4))}</small></td><td><b>${fmtD(r.date)}</b><small>${esc(r.time)}</small></td><td>${r.pax}</td><td>${peso(r.fee)}</td><td><span class="tag c-${r.status}">${RL[r.status]||r.status}</span></td></tr>`).join("")||`<tr><td colspan="6" class="note">No reservations yet.</td></tr>`;
   
   const walks=ORDERS.filter(o=>o.type==="dinein"&&o.created>=startOfDay());
@@ -586,7 +586,7 @@ const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+Str
 function loadBlockForm(){const d=$("#bDate").value;const b=BLOCKS[d]||{};$("#bClosed").checked=!!b.closed;bSel=[...(b.hours||[])];$("#bReason").value=b.reason||"";drawBlockForm()}
 function drawBlockForm(){const d=$("#bDate").value;$("#bHoursWrap").style.opacity=$("#bClosed").checked?.4:1;
   $("#bHours").innerHTML=HRS.map(h=>`<button type="button" data-bh="${h}" aria-pressed="${bSel.includes(h)}" ${$("#bClosed").checked?"disabled":""}>${hl(h)}</button>`).join("");
-  const hit=RES.filter(r=>r.date===d&&!["payfail","noshow"].includes(r.status)&&($("#bClosed").checked||bSel.includes(+String(to24(r.time)).slice(0,2))));
+  const hit=RES.filter(r=>r.date===d&&!["payfail","noshow","cancelled"].includes(r.status)&&($("#bClosed").checked||bSel.includes(+String(to24(r.time)).slice(0,2))));
   $("#bWarn").hidden=!hit.length;$("#bWarn").innerHTML=hit.length?`⚠️ ${hit.length} booking${hit.length>1?"s are":" is"} already on this ${$("#bClosed").checked?"date":"time"}: ${hit.map(r=>`<b>${esc(r.code)}</b> (${esc(r.name)}, ${esc(r.time)})`).join(", ")}. Please contact ${hit.length>1?"them":"them"} directly.`:""}
 function drawBlocks(){if(!$("#bList"))return;const t=isoD(new Date());
   const L=Object.entries(BLOCKS).filter(([d,b])=>d>=t&&(b.closed||(b.hours||[]).length)).sort();
@@ -662,6 +662,7 @@ function orderActions(o){
   if(o.status==="ready")return`<button class="btn btn-green big" data-act="done">✓ ${o.type==="delivery"?"Delivered":o.type==="dinein"?"Served to table "+esc(o.table):"Picked up"}</button>`;
   return`<p class="note" style="text-align:center">This order is complete. 💚</p>`}
 function resActions(r){
+  if(r.status==="cancelled")return`<p class="note">This booking was cancelled automatically because no payment came in within 30 minutes.</p>`;
   if(r.status==="verify"||r.status==="payfail")return`<div class="two"><button class="btn btn-ok big" data-act="rpaid">✓ Payment received</button><button class="btn btn-bad big" data-act="nopay">✗ Not received</button></div>${failForm()}`;
   if(r.status==="confirmed")return`<div class="two"><button class="btn btn-green big" data-act="arrived">✓ Guest arrived</button><button class="btn btn-ghost big" data-act="noshow">No-show</button></div><p class="note">Check that the code the guest shows is <b>${esc(r.code)}</b>. The ₱200 will be deducted when they pay their bill.</p>`;
   if(r.status==="arrived")return`<div class="startorder"><b>🍽️ Guests are seated</b><span class="note">Tap below to open the menu and take their order.</span><button class="btn btn-red big" data-act="openpos" type="button">📝 Take order</button></div>`;
@@ -740,6 +741,14 @@ function wire(rec){
   if($("#repForm"))$("#repForm").onsubmit=async e=>{e.preventDefault();const v=$("#rep").value.trim();if(!v)return;$("#rep").value="";await say(sel,"staff",v);toast("Reply sent")};
 }
 async function say(id,from,text){try{await addDoc(collection(refOf(id),"msgs"),{from,t:Date.now(),text});await updateDoc(refOf(id),{unreadCust:increment(1)})}catch(e){console.error(e);toast("Couldn't send. Check your internet.")}}
+const GRACE=30*60e3,cancelling=new Set();
+function failTime(r){if(r.failAt)return r.failAt;const l=(r.log||[]).filter(x=>x.s==="payfail").pop();return l?l.t:0}
+async function autoCancel(){const now=Date.now();
+  for(const r of [...ORDERS,...RES]){if(r.status!=="payfail"||cancelling.has(r._id))continue;const t=failTime(r);if(!t||now-t<GRACE)continue;
+    cancelling.add(r._id);const res=isRes(r._id),log=[...(r.log||[]),{s:"cancelled",t:now}];
+    const ok=await set(r._id,{status:"cancelled",cancelledAt:now,log},res?"We didn't receive your payment, so we've cancelled this booking. You're welcome to book again anytime.":"We didn't receive your payment, so we've cancelled this order. You're welcome to order again anytime.");
+    if(ok)toast((res?"Booking ":"Order ")+r.code+" cancelled: no payment in 30 min");else cancelling.delete(r._id)}}
+setInterval(()=>{if(auth.currentUser)autoCancel()},60e3);
 async function set(id,fields,msg){try{await updateDoc(refOf(id),fields);if(msg)await say(id,"system",msg);return true}catch(e){console.error(e);toast("Couldn't save. Check your internet.");return false}}
 function toSheet(kind,r,extra){if(!SHEET_URL)return;const row={kind,code:r.code,date:new Date().toLocaleDateString("en-CA"),time:new Date().toLocaleTimeString("en-US"),name:r.name,type:kind==="order"?r.type:"dine-in",items:(r.items||[]).map(i=>i.q+"x "+i.n).join(", ")+(kind==="order"?"":" (dine-in, "+r.pax+" pax)"),itemsList:(r.items||[]).map(i=>({n:i.n,q:i.q,p:i.p})),subtotal:kind==="order"?r.sub:extra.bill,fee:kind==="order"?r.fee:-r.fee,total:kind==="order"?r.total:extra.bill-r.fee,ref:r.pay&&r.pay.ref};
   fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(row)}).catch(()=>{})}
@@ -759,7 +768,7 @@ async function act(a,rec,btn){
   if(a==="refunded"){if(await set(id,{"void.refunded":true},`Refund sent: ${peso(rec.total)} to your ${rec.pay.method}. 💚`))toast("Marked as refunded");return}
   if(a==="nopay"){$("#reason").hidden=false;$("#why").focus();return}
   if(a==="sendfail"){let why=$("#why").value;if(why==="other"){why=$("#whyOther").value.trim();if(!why)return toast("Please type the reason.")}
-    log.push({s:"payfail",t:now});if(await set(id,{status:"payfail",failReason:why,log},`Payment not received: ${why}. Please upload a new screenshot on this page so we can continue.`))toast("Customer notified in their inbox");return}
+    log.push({s:"payfail",t:now});if(await set(id,{status:"payfail",failReason:why,failAt:now,log},`Payment not received: ${why}. Please upload a new screenshot on this page within 30 minutes, or this ${isRes(id)?"booking":"order"} will be cancelled.`))toast("Customer notified in their inbox");return}
   const nx={paid:"preparing",cooking:"cooking",ready:"ready",done:"done"}[a];
   if(nx){const txt=a==="ready"?(rec.type==="delivery"?MSG.readyD:MSG.readyP(rec)):a==="done"?(rec.type==="delivery"?MSG.doneD:MSG.doneP):MSG[nx];
     log.push({s:nx,t:now});btn.disabled=true;
