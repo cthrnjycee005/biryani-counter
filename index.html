@@ -2,13 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="logo-64.png">
+<link rel="apple-touch-icon" href="logo-256.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Counter | Hapag Kitchen</title>
+<title>Counter | Coastal Biryani</title>
 <meta name="claude:search" content="Staff-only counter dashboard for a sample restaurant: a PIN screen, then a board of orders by stage (check payment, preparing, cooking, ready), payment screenshot and reference check with received or not received buttons that notify the customer, one-tap status updates, a reply inbox per order, and a reservations list with booking code check-in.">
 <meta name="robots" content="noindex">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--cream:#FBF5EA;--cream2:#F3E8D6;--ink:#22201C;--ink2:#56514A;--muted:#8A8378;--green:#1F4D3A;--green2:#2E6B52;--tomato:#D9482B;--tomato2:#B93A20;--mustard:#E9A93A;--line:#E8DCC8;--ok:#2F8F5B;--bad:#C2413A;--blue:#2F63A8;--serif:"Fraunces",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root{--cream:#FBF5EA;--cream2:#F3E8D6;--ink:#22201C;--ink2:#56514A;--muted:#8A8378;--green:#1F4D3A;--green2:#2E6B52;--tomato:#EE6A15;--tomato2:#CF560B;--mustard:#E9A93A;--line:#E8DCC8;--ok:#2F8F5B;--bad:#C2413A;--blue:#2F63A8;--serif:"Fraunces",Georgia,serif;--sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}[hidden]{display:none!important}
 body{font-family:var(--sans);background:#F6F1E8;color:var(--ink);line-height:1.45;-webkit-font-smoothing:antialiased;font-size:15px}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
@@ -159,13 +161,14 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
 @media(max-width:760px){.blk-g{grid-template-columns:1fr}}
 .startorder{display:grid;gap:10px;background:#EFF8F2;border-radius:12px;padding:14px;text-align:center}
 @media(max-width:820px){.pos{padding:0}.pos .box2{grid-template-columns:1fr;grid-template-rows:1fr auto;height:100vh;border-radius:0}.pos .right{border-left:0;border-top:1px solid var(--line);max-height:42vh}.pos .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.logo img.lg{width:40px;height:40px;border-radius:50%;flex:none}
 </style>
 </head>
 <body>
 
 <div class="pin" id="pin">
   <form id="pinForm" novalidate>
-    <div class="logo" style="justify-content:center"><i>🍲</i>Hapag Kitchen</div>
+    <img src="logo-256.png" alt="Coastal Biryani" width="120" height="120" style="justify-self:center;border-radius:50%">
     <h1>Staff only</h1>
     <p class="note">Sign in with your staff account to see orders and payments.</p>
     <label for="emIn" class="note" style="text-align:left;font-weight:700">Staff email</label>
@@ -179,7 +182,7 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
 
 <div id="app" hidden>
   <div class="top"><div class="in">
-    <div class="logo"><i>🍲</i>Hapag Kitchen <small>Counter</small></div>
+    <div class="logo"><img class="lg" src="logo-64.png" srcset="logo-64.png 1x, logo-256.png 3x" alt="" width="40" height="40">Coastal Biryani <small>Counter</small></div>
     <div class="tabs" role="tablist"><button role="tab" id="tabO" aria-selected="true" aria-controls="ordersView">🧾 Orders <span class="pill" id="pO">0</span></button><button role="tab" id="tabW" aria-selected="false" aria-controls="walkView">🚶 Walk-in <span class="pill" id="pW" hidden>0</span></button><button role="tab" id="tabR" aria-selected="false" aria-controls="resView">📅 Reservations <span class="pill" id="pR">0</span></button><button role="tab" id="tabM" aria-selected="false" aria-controls="menuView">📋 Menu</button></div>
     <div class="right"><span class="live"><i></i>Live</span><button class="btn btn-ghost" id="pinBtn" type="button">🔑 Manager PIN</button><button class="btn btn-bad" id="wipe" type="button">Clear today's records</button><button class="btn btn-ghost" id="lock" type="button">Sign out</button></div>
   </div></div>
@@ -271,7 +274,7 @@ function seed(){const now=Date.now(),m=60000,t=new Date(),iso=d=>d.getFullYear()
   {code:"ORD-2051",name:"Paolo Lim",mobile:"09175550051",type:"pickup",address:"",when:"ASAP",note:"Extra rice please",items:[it("sisig","Pork Sisig",199,2),it("icedtea","House Iced Tea",59,2)],sub:516,fee:0,total:516,pay:{method:"GCash/Maya",ref:"1029384756123",proof:null},status:"verify",created:now-3*m,log:[{s:"verify",t:now-3*m}],msgs:[{from:"system",t:now-3*m,text:"We got your order and payment screenshot. Our cashier is checking your payment now."}],unreadStaff:1,unreadCust:0},
   {code:"ORD-2048",name:"Maria Santos",mobile:"09171231234",type:"delivery",address:"Unit 5B, 22 Mabini St., Brgy. San Roque (near the 7-Eleven)",when:"ASAP",note:"Less spicy",items:[it("inasal","Chicken Inasal",189,2),it("sinigang","Sinigang na Baboy",349,1),it("halo","Halo-Halo",129,2)],sub:985,fee:60,total:1045,pay:{method:"GCash/Maya",ref:"5566778899001",proof:null},status:"cooking",created:now-22*m,log:[{s:"verify",t:now-22*m},{s:"preparing",t:now-18*m},{s:"cooking",t:now-9*m}],msgs:[{from:"system",t:now-22*m,text:"We got your order and payment screenshot. Our cashier is checking your payment now."},{from:"system",t:now-18*m,text:"Payment received ✓ We're preparing your order."},{from:"customer",t:now-15*m,text:"Hi! Pwede po bang less spicy yung sinigang? Thank you!"},{from:"staff",t:now-14*m,text:"Noted po, Maria! Less spicy po ang gagawin namin. 😊"},{from:"system",t:now-9*m,text:"Your food is cooking now 🔥"}],unreadStaff:0,unreadCust:0},
   {code:"ORD-2039",name:"Jen Cruz",mobile:"09184440039",type:"pickup",address:"",when:"12:30 PM",note:"",items:[it("karekare","Kare-Kare",429,1),it("pancit","Pancit Canton",249,1)],sub:678,fee:0,total:678,pay:{method:"GCash/Maya",ref:"7788990011223",proof:null},status:"ready",created:now-48*m,log:[{s:"verify",t:now-48*m},{s:"preparing",t:now-44*m},{s:"cooking",t:now-35*m},{s:"ready",t:now-6*m}],msgs:[{from:"system",t:now-48*m,text:"We got your order and payment screenshot. Our cashier is checking your payment now."},{from:"system",t:now-44*m,text:"Payment received ✓ We're preparing your order."},{from:"system",t:now-35*m,text:"Your food is cooking now 🔥"},{from:"system",t:now-6*m,text:"Your order is ready for pickup! Show code ORD-2039 at the counter. 🛍️"}],unreadStaff:0,unreadCust:1},
-  {code:"ORD-2030",name:"Ken Tan",mobile:"09192220030",type:"delivery",address:"14 Rizal Ave., Brgy. Poblacion",when:"ASAP",note:"",items:[it("tapa","Beef Tapsilog",209,1),it("calamansi","Calamansi Juice",69,1)],sub:278,fee:60,total:338,pay:{method:"GCash/Maya",ref:"3344556677889",proof:null},status:"done",created:now-95*m,log:[{s:"verify",t:now-95*m},{s:"preparing",t:now-92*m},{s:"cooking",t:now-85*m},{s:"ready",t:now-70*m},{s:"done",t:now-50*m}],msgs:[{from:"system",t:now-50*m,text:"Delivered. Thank you for ordering from Hapag Kitchen! 💚"}],unreadStaff:0,unreadCust:0}],
+  {code:"ORD-2030",name:"Ken Tan",mobile:"09192220030",type:"delivery",address:"14 Rizal Ave., Brgy. Poblacion",when:"ASAP",note:"",items:[it("tapa","Beef Tapsilog",209,1),it("calamansi","Calamansi Juice",69,1)],sub:278,fee:60,total:338,pay:{method:"GCash/Maya",ref:"3344556677889",proof:null},status:"done",created:now-95*m,log:[{s:"verify",t:now-95*m},{s:"preparing",t:now-92*m},{s:"cooking",t:now-85*m},{s:"ready",t:now-70*m},{s:"done",t:now-50*m}],msgs:[{from:"system",t:now-50*m,text:"Delivered. Thank you for ordering from Coastal Biryani! 💚"}],unreadStaff:0,unreadCust:0}],
  res:[
   {code:"RSV-3107",name:"Ana Reyes",mobile:"09173337107",date:iso(t),time:"7:00 PM",pax:4,note:"Birthday ng nanay ko 🎂",fee:200,pay:{method:"GCash/Maya",ref:"9988776655443",proof:null},status:"verify",created:now-12*m,msgs:[{from:"system",t:now-12*m,text:"We got your reservation request. Our staff is checking your ₱200 payment. It will be deducted from your bill when you dine in. Non-refundable only if you don't show up."}],unreadStaff:1,unreadCust:0},
   {code:"RSV-3102",name:"Carlo Lim",mobile:"09176667102",date:iso(tm),time:"12:00 PM",pax:6,note:"",fee:200,pay:{method:"GCash/Maya",ref:"1122334455667",proof:null},status:"confirmed",created:now-300*m,msgs:[{from:"system",t:now-300*m,text:"We got your reservation request. Our staff is checking your ₱200 payment."},{from:"system",t:now-290*m,text:"Payment received ✓ Your table is confirmed. Show code RSV-3102 at the counter."}],unreadStaff:0,unreadCust:0}]}}
@@ -384,7 +387,7 @@ function render(){
   const unread=ORDERS.reduce((s,o)=>s+(o.unreadStaff||0),0)+RES.reduce((s,r)=>s+(r.unreadStaff||0),0);
   $("#pO").textContent=ORDERS.filter(o=>o.status!=="done"&&o.type!=="dinein"&&live(o)).length;
   const pr=RES.filter(r=>r.status==="verify").length;$("#pR").textContent=pr;$("#pR").hidden=!pr;
-  document.title=(unread?`(${unread}) `:"")+"Counter | Hapag Kitchen";
+  document.title=(unread?`(${unread}) `:"")+"Counter | Coastal Biryani";
   $("#board").innerHTML=COLS.map(([k,lab,sts])=>{const list=ORDERS.filter(o=>sts.includes(o.status)&&o.type!=="dinein"&&live(o)).sort((a,b)=>a.created-b.created);
     return`<div class="col"><h2>${lab}<span>${list.length}</span></h2>${list.length?list.map(card).join(""):`<p class="emptyc">${k==="pay"?"No payments to check 🎉":"Nothing here yet"}</p>`}</div>`}).join("");
   const dine=RES.filter(r=>r.status==="billed"&&((r.billedAt||0)>=startOfDay()||(r.void&&r.void.at>=startOfDay()))).map(r=>({...r,type:"dinein",total:r.bill,log:[{s:"done",t:r.billedAt}]}));
@@ -459,7 +462,7 @@ function openRec(id){sel=id;selMsgs=[];panelSig="";if(msgUnsub)msgUnsub();
   drawPanel(true)}
 function closePanel(){sel=null;if(msgUnsub){msgUnsub();msgUnsub=null}$("#panel").classList.remove("open");$("#scrim").classList.remove("open");lastFocus&&lastFocus.focus&&lastFocus.focus();render()}
 $("#pClose").onclick=closePanel;$("#scrim").onclick=closePanel;
-const MSG={preparing:"Payment received ✓ We're preparing your order.",cooking:"Your food is cooking now 🔥",readyP:o=>`Your order is ready for pickup! Show code ${o.code} at the counter. 🛍️`,readyD:"Your order is on the way! Our rider will call you when near. 🛵",doneP:"Picked up. Thank you for ordering from Hapag Kitchen! 💚",doneD:"Delivered. Thank you for ordering from Hapag Kitchen! 💚"};
+const MSG={preparing:"Payment received ✓ We're preparing your order.",cooking:"Your food is cooking now 🔥",readyP:o=>`Your order is ready for pickup! Show code ${o.code} at the counter. 🛍️`,readyD:"Your order is on the way! Our rider will call you when near. 🛵",doneP:"Picked up. Thank you for ordering from Coastal Biryani! 💚",doneD:"Delivered. Thank you for ordering from Coastal Biryani! 💚"};
 const REASONS=["No payment found with this reference number","The amount sent is short","The screenshot is unclear or cut off","The payment went to a different number"];
 function drawPanel(opening){
   if(!sel)return;const isR=isRes(sel);const rec=(isR?RES:ORDERS).find(x=>x._id===sel);if(!rec){if(opening)return;closePanel();return}
@@ -472,7 +475,7 @@ function drawPanel(opening){
   const due=isR?rec.fee:rec.total;
   const proof=`<div class="box"><h4>Payment</h4><div class="proof"><div class="img">${rec.pay&&rec.pay.proof?`<img src="${esc(rec.pay.proof)}" alt="Payment screenshot from the customer">`:`<div class="fake" aria-label="Sample payment screenshot"><b>GCash</b><span>${peso(due)}<br><small style="font-weight:500">Sample receipt</small></span></div>`}</div>
     <div style="display:grid;gap:6px"><div class="note">Reference number</div><div class="ref">${esc(rec.pay&&rec.pay.ref)}</div><div class="note">Amount due: <b style="color:var(--ink)">${peso(due)}</b></div>
-    <div class="checks"><span>☐ Open GCash or Maya and find this reference</span><span>☐ Amount matches</span><span>☐ Sent to Hapag Kitchen's number</span></div></div></div></div>`;
+    <div class="checks"><span>☐ Open GCash or Maya and find this reference</span><span>☐ Amount matches</span><span>☐ Sent to Coastal Biryani's number</span></div></div></div></div>`;
   const mob=m=>esc(m).replace(/(\d{4})(\d{3})(\d+)/,"$1 $2 $3");
   let body="";
   if(!isR&&rec.type==="dinein"){const o=rec;const order=["preparing","cooking","ready","done"],ix=order.indexOf(o.status);
@@ -609,7 +612,7 @@ async function act(a,rec,btn){
     log.push({s:nx,t:now});btn.disabled=true;
     const din=rec.type==="dinein";if(await set(id,{status:nx,log},din?null:txt)){toast(din?{cooking:"Cooking",ready:"Ready to serve",done:"Served"}[a]:{paid:"Payment confirmed. Customer notified.",cooking:"Customer sees: Cooking",ready:"Customer notified: ready",done:"Order completed"}[a]);if(a==="done"){toSheet("order",rec);closePanel()}}else btn.disabled=false;return}
   if(a==="rpaid"){if(await set(id,{status:"confirmed"},`Payment received ✓ Your table is confirmed. Show code ${rec.code} when you arrive.`))toast("Table confirmed. Guest notified.");return}
-  if(a==="arrived"){if(await set(id,{status:"arrived",arrivedAt:now},"Welcome to Hapag Kitchen! You're checked in and your booking is complete. 🍽️ Please order with our staff. Your ₱200 will be deducted from your bill."))toast("Guest checked in");return}
+  if(a==="arrived"){if(await set(id,{status:"arrived",arrivedAt:now},"Welcome to Coastal Biryani! You're checked in and your booking is complete. 🍽️ Please order with our staff. Your ₱200 will be deducted from your bill."))toast("Guest checked in");return}
   if(a==="addmore"||a==="openpos"){openPos(rec);return}
   if(a==="billed"){const items=rec.items||[];const v=items.reduce((t,i)=>t+i.p*i.q,0);if(!v)return toast("No items in this order yet.");
     btn.disabled=true;if(await set(id,{status:"billed",bill:v,items,billedAt:now},null)){toast("Bill closed · ₱200 deducted");toSheet("dinein",{...rec,items},{bill:v})}else btn.disabled=false;return}
