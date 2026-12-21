@@ -42,7 +42,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.1}
 main{padding:18px 20px 40px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .kpi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
-.kpi small{color:var(--muted);font-weight:700;font-size:12.5px}.kpi b{display:block;font-family:var(--serif);font-size:26px}
+.kpi small{color:var(--muted);font-weight:700;font-size:12.5px}.kpi b{display:block;font-family:var(--serif);font-size:30px;line-height:1.2;margin-top:2px}.kpi em{display:block;font-style:normal;font-size:12.5px;color:var(--ink2);margin-top:2px}.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi.kgreen{background:var(--green);border-color:var(--green)}.kpi.kgreen small,.kpi.kgreen em{color:#CFE0D6}.kpi.kgreen b{color:#fff}
 .board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
 .col{background:#EFE7DA;border-radius:18px;padding:10px;display:grid;gap:10px;min-height:200px;align-content:start}
 .col h2{font-family:var(--sans);font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;padding:4px 6px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2)}
@@ -112,7 +112,7 @@ td b{display:block}td small{color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:14.5px;opacity:0;transition:.25s;z-index:80;pointer-events:none}
 .toast.show{opacity:1}
 @media(max-width:1100px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.board{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:14px 12px 40px}.tabs{margin-left:0;order:3;width:100%}.tabs button{flex:1;justify-content:center;font-size:14px;padding:8px 6px}.live{display:none}.top{position:static}.top .right{margin-left:0;width:100%}.top .right .btn{padding:7px 12px;font-size:13px}.col{min-height:0}.col .emptyc{padding:6px}.kpi b{font-size:22px}}
+@media(max-width:640px){.board{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:14px 12px 40px}.tabs{margin-left:0;order:3;width:100%}.tabs button{flex:1;justify-content:center;font-size:14px;padding:8px 6px}.live{display:none}.top{position:static}.top .right{margin-left:0;width:100%}.top .right .btn{padding:7px 12px;font-size:13px}.col{min-height:0}.col .emptyc{padding:6px}.kpi b{font-size:22px}.kpis.k3{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .demo-bar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.sw{display:inline-flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}.sw a{color:#EEE8DD;text-decoration:none;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px}.sw a[aria-current="page"]{background:var(--mustard);color:#22201C}
 </style>
@@ -141,8 +141,8 @@ td b{display:block}td small{color:var(--muted)}
     <div class="right"><span class="live"><i></i>Live</span><button class="btn btn-ghost" id="reset" type="button">Add sample orders</button><button class="btn btn-ghost" id="lock" type="button">Sign out</button></div>
   </div></div>
   <main>
+    <div class="kpis k3"><div class="kpi"><small>🧾 Orders today</small><b id="kOrders">0</b><em id="kOrdersSub"></em></div><div class="kpi"><small>🍽️ Reservations today</small><b id="kRes">0</b><em id="kResSub"></em></div><div class="kpi kgreen"><small>💰 Total sales today</small><b id="kSales">₱0</b><em id="kSalesSub"></em></div></div>
     <section id="ordersView" role="tabpanel" aria-labelledby="tabO">
-      <div class="kpis"><div class="kpi"><small>Orders today</small><b id="kOrders">0</b></div><div class="kpi"><small>Paid sales today</small><b id="kSales">₱0</b></div><div class="kpi"><small>Waiting for payment check</small><b id="kVerify">0</b></div><div class="kpi"><small>Unread messages</small><b id="kUnread">0</b></div></div>
       <div class="board" id="board"></div>
       <details class="done-list" id="doneList"><summary>Completed today (<span id="doneCount">0</span>) · <span id="doneSum">₱0</span></summary><div class="tw"><table><thead><tr><th>Code</th><th>Customer</th><th>Type</th><th>Items</th><th>Done at</th><th style="text-align:right">Total</th></tr></thead><tbody id="doneRows"></tbody><tfoot><tr><td colspan="5">Total completed</td><td style="text-align:right" id="doneTot">₱0</td></tr></tfoot></table></div></details>
     </section>
@@ -239,11 +239,17 @@ const to24=t=>{const[h,m]=String(t).split(/[: ]/);let H=+h%12;if(/PM/.test(t))H+
 const fmtD=s=>new Date(s+"T00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
 function render(){
   const today=ORDERS.filter(o=>o.created>=startOfDay());
+  const todayISO=(d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"))(new Date());
   $("#kOrders").textContent=today.length;
-  $("#kSales").textContent=peso(today.filter(o=>!["verify","payfail"].includes(o.status)).reduce((s,o)=>s+o.total,0));
-  $("#kVerify").textContent=ORDERS.filter(o=>o.status==="verify").length;
+  $("#kOrdersSub").textContent=`${today.filter(o=>o.type==="pickup").length} pickup · ${today.filter(o=>o.type==="delivery").length} delivery · ${ORDERS.filter(o=>o.status==="verify").length} to check`;
+  const resT=RES.filter(r=>r.date===todayISO&&r.status!=="payfail");
+  $("#kRes").textContent=resT.length;
+  $("#kResSub").textContent=`${resT.reduce((s,r)=>s+(r.pax||0),0)} guests · ${resT.filter(r=>["arrived","billed"].includes(r.status)).length} checked in`;
+  const oSales=today.filter(o=>!["verify","payfail"].includes(o.status)).reduce((s,o)=>s+o.total,0);
+  const dSales=RES.filter(r=>r.status==="billed"&&(r.billedAt||0)>=startOfDay()).reduce((s,r)=>s+(r.bill||0),0);
+  $("#kSales").textContent=peso(oSales+dSales);
+  $("#kSalesSub").textContent=`Orders ${peso(oSales)} · Dine-in ${peso(dSales)}`;
   const unread=ORDERS.reduce((s,o)=>s+(o.unreadStaff||0),0)+RES.reduce((s,r)=>s+(r.unreadStaff||0),0);
-  $("#kUnread").textContent=unread;
   $("#pO").textContent=ORDERS.filter(o=>o.status!=="done").length;
   const pr=RES.filter(r=>r.status==="verify").length;$("#pR").textContent=pr;$("#pR").hidden=!pr;
   document.title=(unread?`(${unread}) `:"")+"Counter | Hapag Kitchen (sample)";
