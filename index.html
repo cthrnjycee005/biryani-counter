@@ -149,6 +149,14 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
 .dlg .warn ul{margin:0;padding-left:18px;display:grid;gap:4px}
 .dlg .keep{display:flex;gap:8px;background:#EFF8F2;border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--green)}
 .dlg .dbtns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:6px}.dlg .dbtns .btn{padding:14px}
+.blk{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+.blk-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:12px}
+.blk-f{display:grid;gap:8px}.blk-f label{font-size:13px;font-weight:700;color:var(--ink2)}.blk-f input[type=date],.blk-f #bReason{border:1.5px solid var(--line);border-radius:10px;padding:10px;font-size:15px}
+.chk{display:flex;gap:10px;align-items:flex-start;background:var(--cream);border-radius:12px;padding:10px 12px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--bad);margin-top:2px}
+.bhours{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.bhours button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 10px;font-weight:700;font-size:13px}.bhours button[aria-pressed="true"]{background:var(--bad);border-color:var(--bad);color:#fff}
+.blist{display:grid;gap:8px;margin-top:6px}.bitem{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}.bitem b{display:block}
+.warnline{background:#FFF4DF;color:#7A5410;border-radius:10px;padding:8px 10px;font-size:13.5px}
+@media(max-width:760px){.blk-g{grid-template-columns:1fr}}
 .startorder{display:grid;gap:10px;background:#EFF8F2;border-radius:12px;padding:14px;text-align:center}
 @media(max-width:820px){.pos{padding:0}.pos .box2{grid-template-columns:1fr;grid-template-rows:1fr auto;height:100vh;border-radius:0}.pos .right{border-left:0;border-top:1px solid var(--line);max-height:42vh}.pos .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -200,6 +208,20 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
     <section id="resView" role="tabpanel" aria-labelledby="tabR" hidden>
       <div class="rtools"><form id="ciForm"><label for="ciIn" class="note">Check in by code</label><input id="ciIn" placeholder="RSV-1234" autocomplete="off"><button class="btn btn-green" type="submit">Find</button></form><span class="note">Ask the guest for their booking code when they arrive.</span></div>
       <div class="rtable"><table><thead><tr><th>Code</th><th>Guest</th><th>Date & time</th><th>Guests</th><th>Fee</th><th>Status</th></tr></thead><tbody id="rRows"></tbody></table></div>
+      <div class="blk">
+        <div class="blk-h"><div><h2 style="font-size:22px">🚫 Block dates and times</h2><p class="note">Blocked days and hours can't be booked on the website.</p></div></div>
+        <div class="blk-g">
+          <div class="blk-f">
+            <label for="bDate">Date</label><input type="date" id="bDate">
+            <label class="chk"><input type="checkbox" id="bClosed"> <span><b>Closed the whole day</b><br><small class="note">e.g. holiday, private event</small></span></label>
+            <div id="bHoursWrap"><span class="lab">Or mark full hours</span><div class="bhours" id="bHours"></div></div>
+            <label for="bReason">Reason (shown to customers for closed days)</label><input id="bReason" placeholder="e.g. Christmas Day">
+            <p class="warnline" id="bWarn" hidden></p>
+            <div class="two"><button class="btn btn-ghost" id="bClear" type="button">Unblock this date</button><button class="btn btn-green" id="bSave" type="button">Save</button></div>
+          </div>
+          <div><span class="lab">Upcoming blocks</span><div class="blist" id="bList"></div></div>
+        </div>
+      </div>
     </section>
   </main>
 </div>
@@ -274,7 +296,7 @@ const DEFAULT_MENU=[
  {id:"turon",cat:"Desserts & drinks",n:"Turon (3 pcs)",d:"Banana and langka in crispy caramel wrap.",p:79,e:"🍌",c:"#F6E7B0"},
  {id:"calamansi",cat:"Desserts & drinks",n:"Calamansi Juice",d:"Freshly squeezed, lightly sweet.",p:69,e:"🍋",c:"#EEF0B8"},
  {id:"icedtea",cat:"Desserts & drinks",n:"House Iced Tea",d:"Brewed with lemongrass and pandan.",p:59,e:"🧋",c:"#EADCC6"}];
-let MENU=DEFAULT_MENU,MENU_LIVE=false;
+let MENU=DEFAULT_MENU,MENU_LIVE=false,BLOCKS={},bSel=[];
 const bills={},adding={};
 const MANAGER_PIN_HASH="237d124b5e5289a0ee280eabc2a9484a26363c412f2e88477464c33df2a5188d"; /* demo manager PIN: 1234 */
 let PIN_HASH=null,PIN_SET=false;
@@ -295,6 +317,7 @@ onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];
 /* ---------- live data ---------- */
 let ORDERS=[],RES=[],ready={o:false,r:false},sel=null,selMsgs=[],msgUnsub=null;
 function listen(){
+  unsubs.push(onSnapshot(collection(fs,"blocks"),q=>{BLOCKS={};q.docs.forEach(d=>BLOCKS[d.id]=d.data());drawBlocks()},err=>console.error(err)));
   unsubs.push(onSnapshot(doc(fs,"settings","manager"),d=>{const v=d.exists&&d.exists()?d.data():null;PIN_HASH=v&&v.pinHash||null;PIN_SET=!!PIN_HASH;const w=$("#pinWarn");if(w)w.hidden=PIN_SET},err=>console.error(err)));
   unsubs.push(onSnapshot(collection(fs,"menu"),q=>{const L=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.sort??999)-(b.sort??999));MENU_LIVE=L.length>0;MENU=MENU_LIVE?L:DEFAULT_MENU;drawMenuAdmin();if($("#pos").classList.contains("open"))drawPos()},err=>console.error(err)));
   unsubs.push(onSnapshot(query(collection(fs,"orders"),orderBy("created","desc"),limit(200)),q=>{
@@ -402,6 +425,24 @@ document.addEventListener("click",async e=>{const av=e.target.closest("[data-mav
   if(av){if(!MENU_LIVE){$("#mSeed").focus();return toast("Tap the green “Save starter menu” button first.")}const m=MENU.find(x=>x.id===av.dataset.mav);try{await updateDoc(doc(fs,"menu",m.id),{avail:m.avail===false});toast(m.n+(m.avail===false?" is available again":" is now sold out"))}catch(err){console.error(err);toast("Couldn't update. Please check that the new Firebase rules are published.")}}
   if(del){if(!del.dataset.arm){del.dataset.arm="1";del.textContent="Tap again";setTimeout(()=>{delete del.dataset.arm;del.textContent="Remove"},3000);return}
     try{await deleteDoc(doc(fs,"menu",del.dataset.mdel));toast("Removed from the menu")}catch(err){toast("Couldn't remove.")}}});
+const HRS=[11,12,13,14,15,16,17,18,19,20];const hl=h=>(h%12||12)+(h<12?" AM":" PM");
+const isoD=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function loadBlockForm(){const d=$("#bDate").value;const b=BLOCKS[d]||{};$("#bClosed").checked=!!b.closed;bSel=[...(b.hours||[])];$("#bReason").value=b.reason||"";drawBlockForm()}
+function drawBlockForm(){const d=$("#bDate").value;$("#bHoursWrap").style.opacity=$("#bClosed").checked?.4:1;
+  $("#bHours").innerHTML=HRS.map(h=>`<button type="button" data-bh="${h}" aria-pressed="${bSel.includes(h)}" ${$("#bClosed").checked?"disabled":""}>${hl(h)}</button>`).join("");
+  const hit=RES.filter(r=>r.date===d&&!["payfail","noshow"].includes(r.status)&&($("#bClosed").checked||bSel.includes(+String(to24(r.time)).slice(0,2))));
+  $("#bWarn").hidden=!hit.length;$("#bWarn").innerHTML=hit.length?`⚠️ ${hit.length} booking${hit.length>1?"s are":" is"} already on this ${$("#bClosed").checked?"date":"time"}: ${hit.map(r=>`<b>${esc(r.code)}</b> (${esc(r.name)}, ${esc(r.time)})`).join(", ")}. Please contact ${hit.length>1?"them":"them"} directly.`:""}
+function drawBlocks(){if(!$("#bList"))return;const t=isoD(new Date());
+  const L=Object.entries(BLOCKS).filter(([d,b])=>d>=t&&(b.closed||(b.hours||[]).length)).sort();
+  $("#bList").innerHTML=L.map(([d,b])=>`<div class="bitem"><span><b>${fmtD(d)}</b>${b.closed?`🚫 Closed${b.reason?" · "+esc(b.reason):""}`:`⏳ Full: ${b.hours.slice().sort((a,c)=>a-c).map(hl).join(", ")}`}</span><button class="btn btn-ghost" style="padding:6px 12px;font-size:13px" data-bedit="${d}" type="button">Edit</button></div>`).join("")||`<p class="note">No blocked dates or hours.</p>`;
+  if($("#bDate").value)drawBlockForm()}
+$("#bDate").onchange=loadBlockForm;$("#bClosed").onchange=drawBlockForm;
+$("#bHours").onclick=e=>{const b=e.target.closest("[data-bh]");if(!b||b.disabled)return;const h=+b.dataset.bh;bSel=bSel.includes(h)?bSel.filter(x=>x!==h):[...bSel,h];drawBlockForm()};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-bedit]");if(b){$("#bDate").value=b.dataset.bedit;loadBlockForm();$("#bDate").scrollIntoView({behavior:"smooth",block:"center"})}});
+$("#bSave").onclick=async()=>{const d=$("#bDate").value;if(!d)return toast("Please choose a date.");if(d<isoD(new Date()))return toast("Please choose today or a future date.");
+  const closed=$("#bClosed").checked;if(!closed&&!bSel.length)return toast("Tick “Closed the whole day” or pick the full hours.");
+  try{await setDoc(doc(fs,"blocks",d),{date:d,closed,hours:closed?[]:bSel.slice().sort((a,b)=>a-b),reason:$("#bReason").value.trim(),by:(auth.currentUser&&auth.currentUser.email)||"staff",at:Date.now()});toast(closed?"Day closed for booking":"Full hours saved")}catch(err){console.error(err);toast("Couldn't save. Please publish the new Firebase rules first.")}};
+$("#bClear").onclick=async()=>{const d=$("#bDate").value;if(!d||!BLOCKS[d])return toast("This date isn't blocked.");try{await deleteDoc(doc(fs,"blocks",d));$("#bClosed").checked=false;bSel=[];$("#bReason").value="";drawBlockForm();toast("Date unblocked")}catch(err){toast("Couldn't update.")}};
 function card(o){const n=(o.items||[]).reduce((s,i)=>s+i.q,0);
   return`<button class="oc" type="button" data-open="${esc(o._id)}" aria-current="${sel===o._id}"><div class="r1"><span class="cd">${esc(o.code)}</span><span class="ago">${ago(o.created)}</span></div><div class="r1"><span class="nm">${esc(o.name)}</span>${o.unreadStaff?`<span class="unread">${o.unreadStaff} new</span>`:""}</div>
   <div class="r3"><span><span class="tag ${o.type==="delivery"?"t-del":o.type==="dinein"?"t-din":"t-pick"}">${o.type==="delivery"?"🛵 Delivery":o.type==="dinein"?"🍽️ Table "+esc(o.table):"🛍️ Pickup"}</span> ${o.status==="payfail"?`<span class="tag t-bad">Waiting for customer</span>`:o.status==="verify"?`<span class="tag t-new">To check</span>`:""}</span><b>${peso(o.total)}</b></div><div class="r3"><span>${n} item${n>1?"s":""} · ${esc(o.when)}</span></div></button>`}
