@@ -181,6 +181,7 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
     </section>
     <section id="menuView" role="tabpanel" aria-labelledby="tabM" hidden>
       <div class="mtop"><div><h2 style="font-size:24px">Menu</h2><p class="note">Changes show on the customer website right away. Turn off “Available” when a dish runs out.</p></div><button class="btn btn-green" id="mSeed" type="button" hidden>Save starter menu</button></div>
+      <p class="paynote" id="mHint" hidden style="margin-bottom:12px;background:#FFF4DF;color:#7A5410;border-radius:12px;padding:10px 12px;font-size:14px">⚠️ The menu isn’t saved online yet. Tap <b>Save starter menu</b> once so you can turn dishes on or off and add new ones.</p>
       <form class="madd" id="mAdd"><b>➕ Add a new dish</b>
         <div class="mgrid"><div><label for="mN">Name</label><input id="mN" required placeholder="e.g. Bicol Express"></div>
         <div><label for="mCat">Category</label><input id="mCat" list="mCats" required placeholder="Rice meals"><datalist id="mCats"></datalist></div>
@@ -341,22 +342,22 @@ function render(){
 const ICONS=[["🍗","#F6D9B8"],["🍳","#F3CDB6"],["🥩","#EFD2C4"],["🐟","#D6E6E4"],["🍲","#DCE8CF"],["🥜","#F1DFB8"],["🥓","#F3D3C0"],["🍜","#F5E3B5"],["🍛","#F4DDC2"],["🍤","#F6D5C8"],["🥗","#DCEBD2"],["🍚","#EEE9DE"],["🍢","#F2D7C4"],["🍧","#E6D7EE"],["🍌","#F6E7B0"],["🍰","#F7DDE3"],["🍋","#EEF0B8"],["🧋","#EADCC6"],["🥤","#DDE8F2"],["☕","#E8DCCD"]];
 function slug(n){return (n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)||"dish")+"-"+Math.random().toString(36).slice(2,6)}
 function drawMenuAdmin(){if(!$("#mRows"))return;
-  $("#mSeed").hidden=MENU_LIVE;
+  $("#mSeed").hidden=MENU_LIVE;$("#mHint").hidden=MENU_LIVE;
   $("#mCats").innerHTML=[...new Set(MENU.map(m=>m.cat))].map(c=>`<option value="${esc(c)}">`).join("");
   if(!$("#mE").options.length)$("#mE").innerHTML=ICONS.map(([e])=>`<option>${e}</option>`).join("");
   $("#mRows").innerHTML=MENU.map(m=>`<tr class="${m.avail===false?"off":""}"><td><span class="memo" style="background:${m.c}">${m.e}</span></td><td><b>${esc(m.n)}</b><small>${esc(m.d||"")}</small></td><td>${esc(m.cat)}</td>
     <td><b>${peso(m.p)}</b></td>
-    <td><button type="button" class="sw2" role="switch" aria-checked="${m.avail!==false}" data-mav="${m.id}" aria-label="${esc(m.n)} available" ${MENU_LIVE?"":"disabled"}></button> <small>${m.avail===false?"Sold out":"Available"}</small></td>
+    <td><button type="button" class="sw2" role="switch" aria-checked="${m.avail!==false}" data-mav="${m.id}" aria-label="${esc(m.n)} available"></button> <small>${m.avail===false?"Sold out":"Available"}</small></td>
     <td>${MENU_LIVE?`<button class="btn btn-ghost" style="padding:6px 12px;font-size:13px" data-mdel="${m.id}" type="button">Remove</button>`:""}</td></tr>`).join("");
 }
 $("#mSeed").onclick=async()=>{const b=$("#mSeed");b.disabled=true;const batch=writeBatch(fs);DEFAULT_MENU.forEach((m,i)=>batch.set(doc(fs,"menu",m.id),{...m,avail:true,sort:i}));
-  try{await batch.commit();toast("Menu saved. You can edit it now.")}catch(e){console.error(e);toast("Couldn't save the menu. Check the security rules.")}b.disabled=false};
+  try{await batch.commit();toast("Menu saved. You can edit it now.")}catch(e){console.error(e);toast("Couldn't save the menu. Please publish the new Firebase rules first.")}b.disabled=false};
 $("#mAdd").onsubmit=async e=>{e.preventDefault();if(!MENU_LIVE)return toast("Tap “Save starter menu” first.");
   const n=$("#mN").value.trim(),cat=$("#mCat").value.trim(),p=+$("#mP").value.replace(/\D/g,""),e2=$("#mE").value;if(!n||!cat||!p)return toast("Please fill in the name, category and price.");
   const c=(ICONS.find(x=>x[0]===e2)||ICONS[0])[1];const id=slug(n);
   try{await setDoc(doc(fs,"menu",id),{id,cat,n,d:$("#mD").value.trim(),p,e:e2,c,avail:true,sort:MENU.length,isNew:true});$("#mAdd").reset();toast(n+" added to the menu")}catch(err){console.error(err);toast("Couldn't add. Check your internet.")}};
 document.addEventListener("click",async e=>{const av=e.target.closest("[data-mav]"),del=e.target.closest("[data-mdel]");
-  if(av&&!av.disabled){const m=MENU.find(x=>x.id===av.dataset.mav);try{await updateDoc(doc(fs,"menu",m.id),{avail:m.avail===false})}catch(err){toast("Couldn't update.")}}
+  if(av){if(!MENU_LIVE){$("#mSeed").focus();return toast("Tap the green “Save starter menu” button first.")}const m=MENU.find(x=>x.id===av.dataset.mav);try{await updateDoc(doc(fs,"menu",m.id),{avail:m.avail===false});toast(m.n+(m.avail===false?" is available again":" is now sold out"))}catch(err){console.error(err);toast("Couldn't update. Please check that the new Firebase rules are published.")}}
   if(del){if(!del.dataset.arm){del.dataset.arm="1";del.textContent="Tap again";setTimeout(()=>{delete del.dataset.arm;del.textContent="Remove"},3000);return}
     try{await deleteDoc(doc(fs,"menu",del.dataset.mdel));toast("Removed from the menu")}catch(err){toast("Couldn't remove.")}}});
 function card(o){const n=(o.items||[]).reduce((s,i)=>s+i.q,0);
