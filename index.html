@@ -297,6 +297,7 @@ tr.rowbtn:hover td{background:#F5F8F9}
     </section>
     <section id="menuView" role="tabpanel" aria-labelledby="tabM" hidden>
       <div class="mtop"><div><h2 style="font-size:24px">Menu</h2><p class="note">Changes show on the customer website right away. Turn off “Available” when a dish runs out.</p></div><button class="btn btn-green" id="mSeed" type="button" hidden>Save starter menu</button></div>
+      <p class="paynote" id="mOld" hidden style="margin-bottom:12px;background:rgba(238,106,21,.12);color:inherit;border:1px solid rgba(238,106,21,.4);border-radius:10px;padding:12px 14px;font-size:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>📋 The online menu is still the old sample menu. Load the Coastal Biryani menu (46 dishes) so customers see the right food and prices.</span><button class="btn btn-red" id="mReplace" type="button">Load Coastal Biryani menu</button></p>
       <p class="paynote" id="mHint" hidden style="margin-bottom:12px;background:#FFF4DF;color:#7A5410;border-radius:12px;padding:10px 12px;font-size:14px">⚠️ The menu isn’t saved online yet. Tap <b>Save starter menu</b> once so you can turn dishes on or off and add new ones.</p>
       <form class="madd" id="mAdd"><b>➕ Add a new dish</b>
         <div class="mgrid"><div><label for="mN">Name</label><input id="mN" required placeholder="e.g. Bicol Express"></div>
@@ -379,25 +380,59 @@ function seed(){const now=Date.now(),m=60000,t=new Date(),iso=d=>d.getFullYear()
   {code:"RSV-3102",name:"Carlo Lim",mobile:"09176667102",date:iso(tm),time:"12:00 PM",pax:6,note:"",fee:200,pay:{method:"GCash/Maya",ref:"1122334455667",proof:null},status:"confirmed",created:now-300*m,msgs:[{from:"system",t:now-300*m,text:"We got your reservation request. Our staff is checking your ₱200 payment."},{from:"system",t:now-290*m,text:"Payment received ✓ Your table is confirmed. Show code RSV-3102 at the counter."}],unreadStaff:0,unreadCust:0}]}}
 
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const peso=n=>"₱"+Number(n||0).toLocaleString("en-PH");
+const peso=n=>{n=Math.round(Number(n||0)*100)/100;return"₱"+n.toLocaleString("en-PH",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tm=t=>new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" hr ago":Math.floor(m/1440)+" d ago"};
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2800)}
 const ID=r=>r.code+"_"+r.mobile.slice(-4);
 const DEFAULT_MENU=[
- {id:"inasal",cat:"Rice meals",n:"Chicken Inasal",d:"Grilled chicken, java rice, atchara and calamansi.",p:189,e:"🍗",c:"#F6D9B8",b:"Best seller"},
- {id:"sisig",cat:"Rice meals",n:"Pork Sisig",d:"Sizzling pork with egg, chili and rice.",p:199,e:"🍳",c:"#F3CDB6"},
- {id:"tapa",cat:"Rice meals",n:"Beef Tapsilog",d:"Sweet-cured beef, garlic rice and fried egg.",p:209,e:"🥩",c:"#EFD2C4"},
- {id:"bangus",cat:"Rice meals",n:"Daing na Bangus",d:"Crispy milkfish belly with tomato salsa.",p:219,e:"🐟",c:"#D6E6E4"},
- {id:"sinigang",cat:"To share",n:"Sinigang na Baboy",d:"Sour tamarind soup with pork and veggies. Good for 3.",p:349,e:"🍲",c:"#DCE8CF",b:"Good for 3"},
- {id:"karekare",cat:"To share",n:"Kare-Kare",d:"Oxtail and veggies in peanut sauce, with bagoong.",p:429,e:"🥜",c:"#F1DFB8"},
- {id:"lechon",cat:"To share",n:"Lechon Kawali",d:"Crispy pork belly with liver sauce.",p:329,e:"🥓",c:"#F3D3C0"},
- {id:"pancit",cat:"To share",n:"Pancit Canton",d:"Stir-fried noodles with pork, shrimp and veggies.",p:249,e:"🍜",c:"#F5E3B5"},
- {id:"halo",cat:"Desserts & drinks",n:"Halo-Halo",d:"Shaved ice, leche flan, ube and sweet beans.",p:129,e:"🍧",c:"#E6D7EE",b:"Must try"},
- {id:"turon",cat:"Desserts & drinks",n:"Turon (3 pcs)",d:"Banana and langka in crispy caramel wrap.",p:79,e:"🍌",c:"#F6E7B0"},
- {id:"calamansi",cat:"Desserts & drinks",n:"Calamansi Juice",d:"Freshly squeezed, lightly sweet.",p:69,e:"🍋",c:"#EEF0B8"},
- {id:"icedtea",cat:"Desserts & drinks",n:"House Iced Tea",d:"Brewed with lemongrass and pandan.",p:59,e:"🧋",c:"#EADCC6"}];
+ {"id": "chk-solo", "cat": "Biryani", "n": "Chicken Biryani - Solo", "d": "Fragrant chicken biryani with aromatic spices and fluffy rice.", "p": 283.5, "e": "🍗", "c": "#2A2520"},
+ {"id": "chk-share", "cat": "Biryani", "n": "Chicken Biryani - Sharing", "d": "Tender chicken and fluffy spiced rice, perfect for sharing.", "p": 506.25, "e": "🍗", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "beef-solo", "cat": "Biryani", "n": "Beef Biryani - Solo", "d": "Aromatic beef biryani with rich spices.", "p": 325.0, "e": "🥩", "c": "#2A2520"},
+ {"id": "beef-share", "cat": "Biryani", "n": "Beef Biryani - Sharing", "d": "Fragrant beef biryani with rich spices, perfect for sharing.", "p": 565.0, "e": "🥩", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "mix-share", "cat": "Biryani", "n": "Chicken & Beef Sharing (Mix)", "d": "Chicken and beef biryani in one, perfect for sharing.", "p": 634.0, "e": "🍛", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "shrimp-solo", "cat": "Biryani", "n": "Shrimp Biryani - Solo", "d": "Shrimp biryani with fragrant spices.", "p": 310.0, "e": "🍤", "c": "#2A2520"},
+ {"id": "shrimp-share", "cat": "Biryani", "n": "Shrimp Biryani - Sharing", "d": "Shrimp biryani with aromatic spices, perfect for sharing.", "p": 540.0, "e": "🍤", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "egg", "cat": "Biryani", "n": "Egg Biryani (3 pcs eggs)", "d": "Egg biryani with fragrant spices and fluffy rice.", "p": 243.0, "e": "🥚", "c": "#2A2520"},
+ {"id": "b-karekare", "cat": "Basmati rice meals", "n": "Crispy Pork Kare-Kare with Basmati Rice", "d": "Crispy pork kare-kare with fragrant basmati rice.", "p": 324.0, "e": "🥜", "c": "#2A2520"},
+ {"id": "b-sisig", "cat": "Basmati rice meals", "n": "Crispy Pork Sisig with Basmati Rice", "d": "Crispy pork sisig with fragrant basmati rice.", "p": 297.0, "e": "🍳", "c": "#2A2520"},
+ {"id": "b-lechon", "cat": "Basmati rice meals", "n": "Lechon Kawali with Basmati Rice", "d": "Crispy lechon kawali with fragrant basmati rice.", "p": 297.0, "e": "🥓", "c": "#2A2520"},
+ {"id": "b-bangus", "cat": "Basmati rice meals", "n": "Bangus Sisig with Basmati Rice", "d": "Boneless bangus sisig with fragrant basmati rice.", "p": 310.0, "e": "🐟", "c": "#2A2520"},
+ {"id": "b-steak", "cat": "Basmati rice meals", "n": "Saucy Beef Steak with Basmati Rice", "d": "Juicy beef steak with fragrant basmati rice.", "p": 339.0, "e": "🥩", "c": "#2A2520"},
+ {"id": "b-chicken", "cat": "Basmati rice meals", "n": "Fried Chicken (Leg Quarter) with Basmati Rice", "d": "Crispy fried chicken leg quarter with basmati rice.", "p": 270.0, "e": "🍗", "c": "#2A2520"},
+ {"id": "b-combo", "cat": "Basmati rice meals", "n": "Fried Chicken & Pork Sisig Combo with Basmati Rice", "d": "Crispy fried chicken and pork sisig with basmati rice.", "p": 378.0, "e": "🍱", "c": "#2A2520"},
+ {"id": "b-porkchop", "cat": "Basmati rice meals", "n": "Crispy Pork Chop with Basmati Rice", "d": "Crispy pork chop with fragrant basmati rice.", "p": 297.0, "e": "🍖", "c": "#2A2520"},
+ {"id": "r-sisig", "cat": "Rice meals", "n": "Crispy Pork Sisig with 2 Cups of Rice", "d": "Crunchy pork sisig with two cups of rice.", "p": 256.5, "e": "🍳", "c": "#2A2520"},
+ {"id": "r-bangus", "cat": "Rice meals", "n": "Bangus Sisig with 2 Cups of Rice", "d": "Sizzling bangus sisig with two cups of rice.", "p": 279.0, "e": "🐟", "c": "#2A2520"},
+ {"id": "r-steak", "cat": "Rice meals", "n": "Saucy Beef Steak with 2 Cups of Rice", "d": "Tender saucy beef steak with two cups of rice.", "p": 283.5, "e": "🥩", "c": "#2A2520"},
+ {"id": "r-lechon", "cat": "Rice meals", "n": "Lechon Kawali with 2 Cups of Rice", "d": "Crispy lechon kawali with two cups of rice.", "p": 256.5, "e": "🥓", "c": "#2A2520"},
+ {"id": "r-beefkk", "cat": "Rice meals", "n": "Beef Kare-Kare with 2 Cups of Rice", "d": "Beef in rich peanut sauce with two cups of rice.", "p": 297.0, "e": "🥜", "c": "#2A2520"},
+ {"id": "r-porkkk", "cat": "Rice meals", "n": "Crispy Pork Kare-Kare with 2 Cups of Rice", "d": "Crispy pork kare-kare with two cups of rice.", "p": 270.0, "e": "🥜", "c": "#2A2520"},
+ {"id": "r-chicken", "cat": "Rice meals", "n": "Fried Chicken (Leg Quarter) with 2 Cups of Rice", "d": "Crispy chicken leg quarter with two cups of rice.", "p": 297.0, "e": "🍗", "c": "#2A2520"},
+ {"id": "r-combo", "cat": "Rice meals", "n": "Fried Chicken & Pork Sisig Combo Rice Meal", "d": "Crispy fried chicken and pork sisig with two cups of rice.", "p": 310.5, "e": "🍱", "c": "#2A2520"},
+ {"id": "r-porkchop", "cat": "Rice meals", "n": "Crispy Pork Chop with 2 Cups of Rice", "d": "Crispy pork chop with two cups of rice.", "p": 237.5, "e": "🍖", "c": "#2A2520"},
+ {"id": "a-lechon", "cat": "À la carte", "n": "Lechon Kawali (Good for Sharing)", "d": "Crispy pork belly, good for sharing.", "p": 425.25, "e": "🥓", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-sisig", "cat": "À la carte", "n": "Crispy Pork Sisig (Good for Sharing)", "d": "Crispy pork sisig, good for sharing.", "p": 425.25, "e": "🍳", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-bangus", "cat": "À la carte", "n": "Sisig Bangus (Good for Sharing)", "d": "Sizzling bangus sisig, good for sharing.", "p": 462.0, "e": "🐟", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-steak", "cat": "À la carte", "n": "Saucy Beef Steak (Good for Sharing)", "d": "Juicy saucy beef steak, good for sharing.", "p": 505.0, "e": "🥩", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-porkkk", "cat": "À la carte", "n": "Crispy Pork Kare-Kare (Good for Sharing)", "d": "Crispy pork in rich kare-kare sauce.", "p": 452.0, "e": "🥜", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-laing", "cat": "À la carte", "n": "Creamy Laing (Good for Sharing)", "d": "Creamy laing with coconut milk.", "p": 357.75, "e": "🥬", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-bicol", "cat": "À la carte", "n": "Bicol Express (Good for Sharing)", "d": "Spicy and creamy Bicol Express.", "p": 384.75, "e": "🌶️", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-beefkk", "cat": "À la carte", "n": "Beef Kare-Kare (Good for Sharing)", "d": "Tender beef in creamy peanut sauce.", "p": 505.0, "e": "🥜", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-beefcurry", "cat": "À la carte", "n": "Beef Curry (Good for Sharing)", "d": "Beef curry with rich spices.", "p": 598.0, "e": "🍛", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-chkcurry", "cat": "À la carte", "n": "Chicken Curry (Good for Sharing)", "d": "Chicken curry with rich spices.", "p": 487.0, "e": "🍛", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-chopsuey", "cat": "À la carte", "n": "Chop Suey (Good for Sharing)", "d": "Colorful mixed vegetables, good for sharing.", "p": 465.75, "e": "🥦", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-canton", "cat": "À la carte", "n": "Pancit Canton Guisado (Good for Sharing)", "d": "Stir-fried noodles with vegetables and meat.", "p": 445.5, "e": "🍜", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-bihon", "cat": "À la carte", "n": "Pancit Bihon Guisado (Good for Sharing)", "d": "Stir-fried rice noodles with vegetables.", "p": 432.0, "e": "🍜", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-palabok", "cat": "À la carte", "n": "Pancit Palabok with Egg", "d": "Rice noodles with shrimp sauce and egg.", "p": 189.0, "e": "🍜", "c": "#2A2520"},
+ {"id": "a-palabok-o", "cat": "À la carte", "n": "Pancit Palabok Overload", "d": "Rice noodles with savory sauce and toppings.", "p": 265.0, "e": "🍜", "c": "#2A2520"},
+ {"id": "a-papaya", "cat": "À la carte", "n": "Creamy Papaya (Ginataang Papaya)", "d": "Papaya cooked in creamy coconut milk.", "p": 331.0, "e": "🥥", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "a-porkchop", "cat": "À la carte", "n": "Crispy Pork Chop (Good for Sharing)", "d": "Crispy, tender pork chop, good for sharing.", "p": 393.0, "e": "🍖", "c": "#2A2520", "b": "Good for sharing"},
+ {"id": "x-curry", "cat": "Add-ons", "n": "Curry Sauce (Extra)", "d": "Extra curry sauce.", "p": 148.5, "e": "🥣", "c": "#2A2520"},
+ {"id": "x-yogurt", "cat": "Add-ons", "n": "Yogurt Sauce (Extra)", "d": "Extra yogurt sauce.", "p": 148.5, "e": "🥛", "c": "#2A2520"},
+ {"id": "x-salsa", "cat": "Add-ons", "n": "Tomato Salsa (Extra)", "d": "Extra tomato salsa.", "p": 148.5, "e": "🍅", "c": "#2A2520"},
+ {"id": "x-rice", "cat": "Add-ons", "n": "Basmati Rice (Extra)", "d": "Extra basmati rice.", "p": 175.5, "e": "🍚", "c": "#2A2520"}];
 let MENU=DEFAULT_MENU,MENU_LIVE=false,BLOCKS={},bSel=[];
 const bills={},adding={};
 const MANAGER_PIN_HASH="237d124b5e5289a0ee280eabc2a9484a26363c412f2e88477464c33df2a5188d"; /* demo manager PIN: 1234 */
@@ -509,7 +544,7 @@ function render(){
 const ICONS=[["🍗","#F6D9B8"],["🍳","#F3CDB6"],["🥩","#EFD2C4"],["🐟","#D6E6E4"],["🍲","#DCE8CF"],["🥜","#F1DFB8"],["🥓","#F3D3C0"],["🍜","#F5E3B5"],["🍛","#F4DDC2"],["🍤","#F6D5C8"],["🥗","#DCEBD2"],["🍚","#EEE9DE"],["🍢","#F2D7C4"],["🍧","#E6D7EE"],["🍌","#F6E7B0"],["🍰","#F7DDE3"],["🍋","#EEF0B8"],["🧋","#EADCC6"],["🥤","#DDE8F2"],["☕","#E8DCCD"]];
 function slug(n){return (n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)||"dish")+"-"+Math.random().toString(36).slice(2,6)}
 function drawMenuAdmin(){if(!$("#mRows"))return;
-  $("#mSeed").hidden=MENU_LIVE;$("#mHint").hidden=MENU_LIVE;
+  $("#mSeed").hidden=MENU_LIVE;$("#mHint").hidden=MENU_LIVE;$("#mOld").hidden=!(MENU_LIVE&&!MENU.some(m=>m.id==="chk-solo"));
   $("#mCats").innerHTML=[...new Set(MENU.map(m=>m.cat))].map(c=>`<option value="${esc(c)}">`).join("");
   if(!$("#mE").options.length)$("#mE").innerHTML=ICONS.map(([e])=>`<option>${e}</option>`).join("");
   $("#mRows").innerHTML=MENU.map(m=>`<tr class="${m.avail===false?"off":""}"><td><span class="memo" style="background:${m.c}">${m.e}</span></td><td><b>${esc(m.n)}</b><small>${esc(m.d||"")}</small></td><td>${esc(m.cat)}</td>
@@ -517,6 +552,13 @@ function drawMenuAdmin(){if(!$("#mRows"))return;
     <td><button type="button" class="sw2" role="switch" aria-checked="${m.avail!==false}" data-mav="${m.id}" aria-label="${esc(m.n)} available"></button> <small>${m.avail===false?"Sold out":"Available"}</small></td>
     <td>${MENU_LIVE?`<button class="btn btn-ghost" style="padding:6px 12px;font-size:13px" data-mdel="${m.id}" type="button">Remove</button>`:""}</td></tr>`).join("");
 }
+let replArm=0;$("#mReplace").onclick=async()=>{const b=$("#mReplace");
+  if(Date.now()-replArm>4000){replArm=Date.now();b.textContent="Tap again to replace the menu";return}
+  b.disabled=true;b.textContent="Saving…";const keep=new Set(DEFAULT_MENU.map(m=>m.id));const batch=writeBatch(fs);
+  MENU.filter(m=>!keep.has(m.id)).forEach(m=>batch.delete(doc(fs,"menu",m.id)));
+  DEFAULT_MENU.forEach((m,i)=>batch.set(doc(fs,"menu",m.id),{...m,avail:true,sort:i}));
+  try{await batch.commit();toast("Coastal Biryani menu loaded. Customers see it now.")}catch(e){console.error(e);toast("Couldn't save the menu. Check your internet and the Firebase rules.")}
+  b.disabled=false;b.textContent="Load Coastal Biryani menu";replArm=0};
 $("#mSeed").onclick=async()=>{const b=$("#mSeed");b.disabled=true;const batch=writeBatch(fs);DEFAULT_MENU.forEach((m,i)=>batch.set(doc(fs,"menu",m.id),{...m,avail:true,sort:i}));
   try{await batch.commit();toast("Menu saved. You can edit it now.")}catch(e){console.error(e);toast("Couldn't save the menu. Please publish the new Firebase rules first.")}b.disabled=false};
 $("#mAdd").onsubmit=async e=>{e.preventDefault();if(!MENU_LIVE)return toast("Tap “Save starter menu” first.");
