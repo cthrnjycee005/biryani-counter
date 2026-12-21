@@ -40,6 +40,7 @@ service cloud.firestore {
       allow delete: if isStaff();
       match /msgs/{m} {
         allow read: if true;
+        allow delete: if isStaff();
         allow create: if isStaff()
           || (request.resource.data.from == 'customer'
               && request.resource.data.text is string
@@ -55,6 +56,7 @@ service cloud.firestore {
       allow delete: if isStaff();
       match /msgs/{m} {
         allow read: if true;
+        allow delete: if isStaff();
         allow create: if isStaff()
           || (request.resource.data.from == 'customer'
               && request.resource.data.text is string

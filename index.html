@@ -138,7 +138,7 @@ td b{display:block}td small{color:var(--muted)}
   <div class="top"><div class="in">
     <div class="logo"><i>🍲</i>Hapag Kitchen <small>Counter</small></div>
     <div class="tabs" role="tablist"><button role="tab" id="tabO" aria-selected="true" aria-controls="ordersView">🧾 Orders <span class="pill" id="pO">0</span></button><button role="tab" id="tabR" aria-selected="false" aria-controls="resView">🍽️ Reservations <span class="pill" id="pR">0</span></button></div>
-    <div class="right"><span class="live"><i></i>Live</span><button class="btn btn-ghost" id="reset" type="button">Add sample orders</button><button class="btn btn-ghost" id="lock" type="button">Sign out</button></div>
+    <div class="right"><span class="live"><i></i>Live</span><button class="btn btn-ghost" id="reset" type="button">Add sample orders</button><button class="btn btn-bad" id="wipe" type="button">Clear all records</button><button class="btn btn-ghost" id="lock" type="button">Sign out</button></div>
   </div></div>
   <main>
     <div class="kpis k3"><div class="kpi"><small>🧾 Orders today</small><b id="kOrders">0</b><em id="kOrdersSub"></em></div><div class="kpi"><small>🍽️ Reservations today</small><b id="kRes">0</b><em id="kResSub"></em></div><div class="kpi kgreen"><small>💰 Total sales today</small><b id="kSales">₱0</b><em id="kSalesSub"></em></div></div>
@@ -228,6 +228,13 @@ $("#reset").onclick=async e=>{const b=e.currentTarget;if(!b.dataset.arm){b.datas
   for(const[k,list]of[["orders",d.orders],["reservations",d.res]])for(const r of list){const{msgs,...rest}=r;const ref=doc(fs,k,ID(r));batch.set(ref,{...rest,pay:{...rest.pay,proof:""}});(msgs||[]).filter(m=>m.from!=="system"||msgs.indexOf(m)>0).forEach((m,i)=>batch.set(doc(collection(ref,"msgs")),m))}
   try{await batch.commit();toast("Sample orders added")}catch(err){console.error(err);toast("Couldn't add samples.")}b.textContent="Add sample orders"};
 
+$("#wipe").onclick=async e=>{const b=e.currentTarget;
+  if(!b.dataset.arm){b.dataset.arm="1";b.textContent="Delete ALL? Tap again";setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent="Clear all records"}},4000);return}
+  delete b.dataset.arm;b.disabled=true;b.textContent="Clearing…";closePanel();let n=0;
+  try{for(const k of["orders","reservations"]){const snap=await getDocs(collection(fs,k));
+      for(const d of snap.docs){try{const ms=await getDocs(collection(d.ref,"msgs"));for(const m of ms.docs)await deleteDoc(m.ref)}catch(e){}await deleteDoc(d.ref);n++}}
+    toast(n+" records cleared")}catch(err){console.error(err);toast("Couldn't clear everything. Try again.")}
+  b.disabled=false;b.textContent="Clear all records"};
 /* ---------- tabs ---------- */
 $("#tabO").onclick=()=>setTab("orders");$("#tabR").onclick=()=>setTab("res");
 function setTab(t){$("#tabO").setAttribute("aria-selected",t==="orders");$("#tabR").setAttribute("aria-selected",t==="res");$("#ordersView").hidden=t!=="orders";$("#resView").hidden=t!=="res";render()}
