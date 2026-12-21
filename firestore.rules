@@ -48,6 +48,11 @@ service cloud.firestore {
       }
     }
 
+    match /menu/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
     match /reservations/{id} {
       allow get: if true;
       allow list: if isStaff();

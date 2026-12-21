@@ -140,6 +140,8 @@ td b{display:block}td small{color:var(--muted)}
 .pos .x2{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px}
 .wtop{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.wnew{padding:16px 26px;font-size:17px}.t-din{background:#F3E8FB;color:#7A3FA6}.wfields{display:grid;gap:8px}.wfields label{font-size:12.5px;font-weight:700;color:var(--ink2)}.wfields input{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:18px;width:100%}.paym{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.paym button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font-weight:700;font-size:13.5px}.paym button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}.chg{display:flex;justify-content:space-between;font-weight:700;color:var(--ok)}
 tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoration:line-through}.voidbox{border:1.5px solid #EBB7B1;background:#FDF2F0;border-radius:14px;padding:12px 14px;display:grid;gap:8px;font-size:14px}.voidbox .row{display:flex;justify-content:space-between;gap:10px}.voidbox .row span{color:var(--ink2)}.voidbox h4{color:var(--bad);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}.voidbox select,.voidbox input{border:1.5px solid var(--line);border-radius:10px;padding:10px;width:100%;background:#fff;font-size:16px}.voidbtn{background:none;border:0;color:var(--bad);font-weight:700;text-decoration:underline;padding:6px;justify-self:center}
+.pos .pi.so{opacity:.45;filter:grayscale(1)}
+.mtop{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}.madd{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px;margin-bottom:14px}.mgrid{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr;gap:10px}.mgrid .wide{grid-column:1/-1}.mgrid label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:4px}.mgrid input,.mgrid select,.mprice{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;font-size:15px;background:#fff}.mprice{width:96px}.sw2{position:relative;width:52px;height:30px;border-radius:999px;border:0;background:#D8D2C6;transition:.2s}.sw2::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}.sw2[aria-checked="true"]{background:var(--ok)}.sw2[aria-checked="true"]::after{left:25px}.memo{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:22px}tr.off td{opacity:.55}@media(max-width:760px){.mgrid{grid-template-columns:1fr 1fr}}
 .startorder{display:grid;gap:10px;background:#EFF8F2;border-radius:12px;padding:14px;text-align:center}
 @media(max-width:820px){.pos{padding:0}.pos .box2{grid-template-columns:1fr;grid-template-rows:1fr auto;height:100vh;border-radius:0}.pos .right{border-left:0;border-top:1px solid var(--line);max-height:42vh}.pos .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -164,7 +166,7 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
 <div id="app" hidden>
   <div class="top"><div class="in">
     <div class="logo"><i>🍲</i>Hapag Kitchen <small>Counter</small></div>
-    <div class="tabs" role="tablist"><button role="tab" id="tabO" aria-selected="true" aria-controls="ordersView">🧾 Orders <span class="pill" id="pO">0</span></button><button role="tab" id="tabW" aria-selected="false" aria-controls="walkView">🚶 Walk-in <span class="pill" id="pW" hidden>0</span></button><button role="tab" id="tabR" aria-selected="false" aria-controls="resView">📅 Reservations <span class="pill" id="pR">0</span></button></div>
+    <div class="tabs" role="tablist"><button role="tab" id="tabO" aria-selected="true" aria-controls="ordersView">🧾 Orders <span class="pill" id="pO">0</span></button><button role="tab" id="tabW" aria-selected="false" aria-controls="walkView">🚶 Walk-in <span class="pill" id="pW" hidden>0</span></button><button role="tab" id="tabR" aria-selected="false" aria-controls="resView">📅 Reservations <span class="pill" id="pR">0</span></button><button role="tab" id="tabM" aria-selected="false" aria-controls="menuView">📋 Menu</button></div>
     <div class="right"><span class="live"><i></i>Live</span><button class="btn btn-ghost" id="reset" type="button">Add sample orders</button><button class="btn btn-bad" id="wipe" type="button">Clear all records</button><button class="btn btn-ghost" id="lock" type="button">Sign out</button></div>
   </div></div>
   <main>
@@ -176,6 +178,17 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
     <section id="walkView" role="tabpanel" aria-labelledby="tabW" hidden>
       <div class="wtop"><button class="btn btn-red wnew" id="walkNew" type="button">➕ New walk-in order</button><p class="note">For guests who order at the counter and eat here. Pick the food, put the table number, take the payment. The sale is recorded right away.</p></div>
       <div class="rtable"><table><thead><tr><th>Table</th><th>Order</th><th>Items</th><th>Paid by</th><th>Status</th><th style="text-align:right">Total</th></tr></thead><tbody id="wRows"></tbody></table></div>
+    </section>
+    <section id="menuView" role="tabpanel" aria-labelledby="tabM" hidden>
+      <div class="mtop"><div><h2 style="font-size:24px">Menu</h2><p class="note">Changes show on the customer website right away. Turn off “Available” when a dish runs out.</p></div><button class="btn btn-green" id="mSeed" type="button" hidden>Save starter menu</button></div>
+      <form class="madd" id="mAdd"><b>➕ Add a new dish</b>
+        <div class="mgrid"><div><label for="mN">Name</label><input id="mN" required placeholder="e.g. Bicol Express"></div>
+        <div><label for="mCat">Category</label><input id="mCat" list="mCats" required placeholder="Rice meals"><datalist id="mCats"></datalist></div>
+        <div><label for="mP">Price (₱)</label><input id="mP" inputmode="numeric" required placeholder="199"></div>
+        <div><label for="mE">Icon</label><select id="mE"></select></div>
+        <div class="wide"><label for="mD">Short description</label><input id="mD" placeholder="Pork in spicy coconut milk, with rice."></div></div>
+        <button class="btn btn-red" type="submit">Add to menu</button></form>
+      <div class="rtable"><table><thead><tr><th></th><th>Dish</th><th>Category</th><th>Price</th><th>Available</th><th></th></tr></thead><tbody id="mRows"></tbody></table></div>
     </section>
     <section id="resView" role="tabpanel" aria-labelledby="tabR" hidden>
       <div class="rtools"><form id="ciForm"><label for="ciIn" class="note">Check in by code</label><input id="ciIn" placeholder="RSV-1234" autocomplete="off"><button class="btn btn-green" type="submit">Find</button></form><span class="note">Ask the guest for their booking code when they arrive.</span></div>
@@ -222,7 +235,7 @@ const tm=t=>new Date(t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-dig
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"just now":m<60?m+" min ago":m<1440?Math.floor(m/60)+" hr ago":Math.floor(m/1440)+" d ago"};
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2800)}
 const ID=r=>r.code+"_"+r.mobile.slice(-4);
-const MENU=[
+const DEFAULT_MENU=[
  {id:"inasal",cat:"Rice meals",n:"Chicken Inasal",d:"Grilled chicken, java rice, atchara and calamansi.",p:189,e:"🍗",c:"#F6D9B8",b:"Best seller"},
  {id:"sisig",cat:"Rice meals",n:"Pork Sisig",d:"Sizzling pork with egg, chili and rice.",p:199,e:"🍳",c:"#F3CDB6"},
  {id:"tapa",cat:"Rice meals",n:"Beef Tapsilog",d:"Sweet-cured beef, garlic rice and fried egg.",p:209,e:"🥩",c:"#EFD2C4"},
@@ -235,6 +248,7 @@ const MENU=[
  {id:"turon",cat:"Desserts & drinks",n:"Turon (3 pcs)",d:"Banana and langka in crispy caramel wrap.",p:79,e:"🍌",c:"#F6E7B0"},
  {id:"calamansi",cat:"Desserts & drinks",n:"Calamansi Juice",d:"Freshly squeezed, lightly sweet.",p:69,e:"🍋",c:"#EEF0B8"},
  {id:"icedtea",cat:"Desserts & drinks",n:"House Iced Tea",d:"Brewed with lemongrass and pandan.",p:59,e:"🧋",c:"#EADCC6"}];
+let MENU=DEFAULT_MENU,MENU_LIVE=false;
 const bills={},adding={};
 const MANAGER_PIN_HASH="237d124b5e5289a0ee280eabc2a9484a26363c412f2e88477464c33df2a5188d"; /* demo manager PIN: 1234 */
 async function pinOk(pin){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("hapag:"+pin));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("")===MANAGER_PIN_HASH}
@@ -253,6 +267,7 @@ onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];
 /* ---------- live data ---------- */
 let ORDERS=[],RES=[],ready={o:false,r:false},sel=null,selMsgs=[],msgUnsub=null;
 function listen(){
+  unsubs.push(onSnapshot(collection(fs,"menu"),q=>{const L=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.sort??999)-(b.sort??999));MENU_LIVE=L.length>0;MENU=MENU_LIVE?L:DEFAULT_MENU;drawMenuAdmin();if($("#pos").classList.contains("open"))drawPos()},err=>console.error(err)));
   unsubs.push(onSnapshot(query(collection(fs,"orders"),orderBy("created","desc"),limit(200)),q=>{
     if(ready.o)q.docChanges().forEach(c=>{if(c.type==="added")toast("New order "+c.doc.data().code+" 🔔")});
     ORDERS=q.docs.map(d=>({...d.data(),_id:d.id}));ready.o=true;render()},err=>{console.error(err);toast("Can't load orders. Check that this account is allowed in the security rules.")}));
@@ -276,8 +291,8 @@ $("#wipe").onclick=async e=>{const b=e.currentTarget;
     toast(n+" records cleared")}catch(err){console.error(err);toast("Couldn't clear everything. Try again.")}
   b.disabled=false;b.textContent="Clear all records"};
 /* ---------- tabs ---------- */
-$("#tabO").onclick=()=>setTab("orders");$("#tabR").onclick=()=>setTab("res");$("#tabW").onclick=()=>setTab("walk");
-function setTab(t){$("#tabO").setAttribute("aria-selected",t==="orders");$("#tabR").setAttribute("aria-selected",t==="res");$("#tabW").setAttribute("aria-selected",t==="walk");$("#ordersView").hidden=t!=="orders";$("#resView").hidden=t!=="res";$("#walkView").hidden=t!=="walk";render()}
+$("#tabO").onclick=()=>setTab("orders");$("#tabR").onclick=()=>setTab("res");$("#tabW").onclick=()=>setTab("walk");$("#tabM").onclick=()=>setTab("menu");
+function setTab(t){$("#tabO").setAttribute("aria-selected",t==="orders");$("#tabR").setAttribute("aria-selected",t==="res");$("#tabW").setAttribute("aria-selected",t==="walk");$("#ordersView").hidden=t!=="orders";$("#resView").hidden=t!=="res";$("#walkView").hidden=t!=="walk";$("#tabM").setAttribute("aria-selected",t==="menu");$("#menuView").hidden=t!=="menu";render()}
 
 /* ---------- board ---------- */
 const COLS=[["pay","Check payment",["verify","payfail"]],["preparing","Preparing",["preparing"]],["cooking","Cooking",["cooking"]],["ready","Ready",["ready"]]];
@@ -295,11 +310,11 @@ function render(){
   const inT=resT.filter(r=>["arrived","dining","billed"].includes(r.status)&&(cameToday(r)||r.date===todayISO));
   $("#kRes").textContent=walkT.length+resT.length;
   $("#kResSub").innerHTML=`🚶 ${walkT.length} walk-in · 📅 ${resT.length} reserved (${inT.length} arrived)`;
-  const voidsT=[...ORDERS,...RES].filter(o=>o.void&&o.void.at>=sod);
+  const voidsT=[...ORDERS.filter(o=>o.void&&o.void.at>=sod).map(o=>({amt:o.total})),...RES.flatMap(r=>(r.voids||[]).filter(v=>v.at>=sod).map(v=>({amt:v.p*v.q})))];
   const oSales=todayPD.filter(o=>!["verify","payfail"].includes(o.status)).reduce((s,o)=>s+o.total,0);
   const dSales=walkT.reduce((s,o)=>s+o.total,0)+RES.filter(r=>r.status==="billed"&&live(r)&&(r.billedAt||0)>=startOfDay()).reduce((s,r)=>s+(r.bill||0),0);
   $("#kSales").textContent=peso(oSales+dSales);
-  $("#kSalesSub").innerHTML=`🛍️ Pickup & delivery: <b style="font-family:var(--sans);font-size:inherit;display:inline;color:#fff">${peso(oSales)}</b><br>🍽️ Dine-in: <b style="font-family:var(--sans);font-size:inherit;display:inline;color:#fff">${peso(dSales)}</b>${voidsT.length?`<br>🚫 Voids: <b style="font-family:var(--sans);font-size:inherit;display:inline;color:#FFC9BF">${voidsT.length} · ${peso(voidsT.reduce((t,o)=>t+(o.type==="dinein"&&!o.table?o.bill:o.total),0))}</b> (not counted)`:""}`;
+  $("#kSalesSub").innerHTML=`🛍️ Pickup & delivery: <b style="font-family:var(--sans);font-size:inherit;display:inline;color:#fff">${peso(oSales)}</b><br>🍽️ Dine-in: <b style="font-family:var(--sans);font-size:inherit;display:inline;color:#fff">${peso(dSales)}</b>${voidsT.length?`<br>🚫 Voids: <b style="font-family:var(--sans);font-size:inherit;display:inline;color:#FFC9BF">${voidsT.length} · ${peso(voidsT.reduce((t,o)=>t+o.amt,0))}</b> (not counted)`:""}`;
   const unread=ORDERS.reduce((s,o)=>s+(o.unreadStaff||0),0)+RES.reduce((s,r)=>s+(r.unreadStaff||0),0);
   $("#pO").textContent=ORDERS.filter(o=>o.status!=="done"&&o.type!=="dinein"&&live(o)).length;
   const pr=RES.filter(r=>r.status==="verify").length;$("#pR").textContent=pr;$("#pR").hidden=!pr;
@@ -320,8 +335,31 @@ function render(){
   const walks=ORDERS.filter(o=>o.type==="dinein"&&o.created>=startOfDay());
   $("#pW").hidden=true;
   $("#wRows").innerHTML=walks.sort((a,b)=>(a.status==="done")-(b.status==="done")||b.created-a.created).map(o=>`<tr class="rowbtn${o.void?" voided":""}" data-open="${esc(o._id)}" tabindex="0"><td><b style="font-size:20px">🍽️ ${esc(o.table)}</b></td><td><b style="font-family:ui-monospace,monospace">${esc(o.code)}</b><small>${tm(o.created)}</small></td><td><small>${o.items.map(i=>i.q+"× "+esc(i.n)).join(", ")}</small></td><td>${esc(o.pay.method)}</td><td>${o.void?`<span class="tag t-bad">VOID</span>`:`<span class="tag c-billed">✓ Paid</span>`}</td><td style="text-align:right"><b class="amt">${peso(o.total)}</b></td></tr>`).join("")||`<tr><td colspan="6" class="note">No walk-in orders yet. Tap “New walk-in order”.</td></tr>`;
+  drawMenuAdmin();
   if(sel)drawPanel(false);
 }
+const ICONS=[["🍗","#F6D9B8"],["🍳","#F3CDB6"],["🥩","#EFD2C4"],["🐟","#D6E6E4"],["🍲","#DCE8CF"],["🥜","#F1DFB8"],["🥓","#F3D3C0"],["🍜","#F5E3B5"],["🍛","#F4DDC2"],["🍤","#F6D5C8"],["🥗","#DCEBD2"],["🍚","#EEE9DE"],["🍢","#F2D7C4"],["🍧","#E6D7EE"],["🍌","#F6E7B0"],["🍰","#F7DDE3"],["🍋","#EEF0B8"],["🧋","#EADCC6"],["🥤","#DDE8F2"],["☕","#E8DCCD"]];
+function slug(n){return (n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)||"dish")+"-"+Math.random().toString(36).slice(2,6)}
+function drawMenuAdmin(){if(!$("#mRows"))return;
+  $("#mSeed").hidden=MENU_LIVE;
+  $("#mCats").innerHTML=[...new Set(MENU.map(m=>m.cat))].map(c=>`<option value="${esc(c)}">`).join("");
+  if(!$("#mE").options.length)$("#mE").innerHTML=ICONS.map(([e])=>`<option>${e}</option>`).join("");
+  $("#mRows").innerHTML=MENU.map(m=>`<tr class="${m.avail===false?"off":""}"><td><span class="memo" style="background:${m.c}">${m.e}</span></td><td><b>${esc(m.n)}</b><small>${esc(m.d||"")}</small></td><td>${esc(m.cat)}</td>
+    <td><input class="mprice" data-mp="${m.id}" value="${m.p}" inputmode="numeric" aria-label="Price of ${esc(m.n)}" ${MENU_LIVE?"":"disabled"}></td>
+    <td><button type="button" class="sw2" role="switch" aria-checked="${m.avail!==false}" data-mav="${m.id}" aria-label="${esc(m.n)} available" ${MENU_LIVE?"":"disabled"}></button> <small>${m.avail===false?"Sold out":"Available"}</small></td>
+    <td>${MENU_LIVE?`<button class="btn btn-ghost" style="padding:6px 12px;font-size:13px" data-mdel="${m.id}" type="button">Remove</button>`:""}</td></tr>`).join("");
+}
+$("#mSeed").onclick=async()=>{const b=$("#mSeed");b.disabled=true;const batch=writeBatch(fs);DEFAULT_MENU.forEach((m,i)=>batch.set(doc(fs,"menu",m.id),{...m,avail:true,sort:i}));
+  try{await batch.commit();toast("Menu saved. You can edit it now.")}catch(e){console.error(e);toast("Couldn't save the menu. Check the security rules.")}b.disabled=false};
+$("#mAdd").onsubmit=async e=>{e.preventDefault();if(!MENU_LIVE)return toast("Tap “Save starter menu” first.");
+  const n=$("#mN").value.trim(),cat=$("#mCat").value.trim(),p=+$("#mP").value.replace(/\D/g,""),e2=$("#mE").value;if(!n||!cat||!p)return toast("Please fill in the name, category and price.");
+  const c=(ICONS.find(x=>x[0]===e2)||ICONS[0])[1];const id=slug(n);
+  try{await setDoc(doc(fs,"menu",id),{id,cat,n,d:$("#mD").value.trim(),p,e:e2,c,avail:true,sort:MENU.length,isNew:true});$("#mAdd").reset();toast(n+" added to the menu")}catch(err){console.error(err);toast("Couldn't add. Check your internet.")}};
+document.addEventListener("click",async e=>{const av=e.target.closest("[data-mav]"),del=e.target.closest("[data-mdel]");
+  if(av&&!av.disabled){const m=MENU.find(x=>x.id===av.dataset.mav);try{await updateDoc(doc(fs,"menu",m.id),{avail:m.avail===false})}catch(err){toast("Couldn't update.")}}
+  if(del){if(!del.dataset.arm){del.dataset.arm="1";del.textContent="Tap again";setTimeout(()=>{delete del.dataset.arm;del.textContent="Remove"},3000);return}
+    try{await deleteDoc(doc(fs,"menu",del.dataset.mdel));toast("Removed from the menu")}catch(err){toast("Couldn't remove.")}}});
+document.addEventListener("change",async e=>{const mp=e.target.closest("[data-mp]");if(!mp)return;const v=+mp.value.replace(/\D/g,"");if(!v)return;try{await updateDoc(doc(fs,"menu",mp.dataset.mp),{p:v});toast("Price updated")}catch(err){toast("Couldn't update.")}});
 function card(o){const n=(o.items||[]).reduce((s,i)=>s+i.q,0);
   return`<button class="oc" type="button" data-open="${esc(o._id)}" aria-current="${sel===o._id}"><div class="r1"><span class="cd">${esc(o.code)}</span><span class="ago">${ago(o.created)}</span></div><div class="r1"><span class="nm">${esc(o.name)}</span>${o.unreadStaff?`<span class="unread">${o.unreadStaff} new</span>`:""}</div>
   <div class="r3"><span><span class="tag ${o.type==="delivery"?"t-del":o.type==="dinein"?"t-din":"t-pick"}">${o.type==="delivery"?"🛵 Delivery":o.type==="dinein"?"🍽️ Table "+esc(o.table):"🛍️ Pickup"}</span> ${o.status==="payfail"?`<span class="tag t-bad">Waiting for customer</span>`:o.status==="verify"?`<span class="tag t-new">To check</span>`:""}</span><b>${peso(o.total)}</b></div><div class="r3"><span>${n} item${n>1?"s":""} · ${esc(o.when)}</span></div></button>`}
@@ -343,7 +381,7 @@ const REASONS=["No payment found with this reference number","The amount sent is
 function drawPanel(opening){
   if(!sel)return;const isR=isRes(sel);const rec=(isR?RES:ORDERS).find(x=>x._id===sel);if(!rec){if(opening)return;closePanel();return}
   if(rec.unreadStaff)updateDoc(refOf(sel),{unreadStaff:0}).catch(()=>{});
-  const sig=JSON.stringify([sel,rec.status,selMsgs.length,rec.void||null]);
+  const sig=JSON.stringify([sel,rec.status,selMsgs.length,rec.void||null,rec.items||null]);
   if(!opening&&sig===panelSig)return;panelSig=sig;
   const keepTxt=$("#rep")?$("#rep").value:"";
   if(opening){lastFocus=document.activeElement;$("#panel").classList.add("open");$("#scrim").classList.add("open")}
@@ -390,7 +428,9 @@ function resActions(r){
   if(r.status==="arrived")return`<div class="startorder"><b>🍽️ Guests are seated</b><span class="note">Tap below to open the menu and take their order.</span><button class="btn btn-red big" data-act="openpos" type="button">📝 Take order</button></div>`;
   if(r.status==="dining"){const sub=(r.items||[]).reduce((t,i)=>t+i.p*i.q,0);
     return`<div class="billcalc"><b>🍳 Order sent to kitchen</b>
-    <div class="blines">${(r.items||[]).map(i=>`<div><span>${i.q} × ${esc(i.n)}</span><b>${peso(i.p*i.q)}</b></div>`).join("")}</div>
+    <div class="blines">${(r.items||[]).map((i,ix)=>`<div style="align-items:center"><span>${i.q} × ${esc(i.n)}</span><span style="display:flex;gap:8px;align-items:center"><b>${peso(i.p*i.q)}</b><button type="button" class="voidbtn" style="padding:2px 4px;font-size:12.5px" data-act="ivoid" data-ix="${ix}">Void</button></span></div>`).join("")}</div>
+    <div class="voidbox" id="ivForm" hidden><h4>🚫 Void item · manager approval</h4><div class="row"><span>Item</span><b id="ivName"></b></div><label class="note" for="ivQty">How many to void</label><input id="ivQty" inputmode="numeric" value="1"><label class="note" for="ivWhy">Reason</label><select id="ivWhy">${VREASONS.map(x=>`<option>${x}</option>`).join("")}</select><label class="note" for="ivPin">Manager PIN</label><input id="ivPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><p class="note">Demo manager PIN: 1234</p><button class="btn btn-bad big" data-act="ivgo" type="button">Confirm void</button></div>
+    ${(r.voids||[]).length?`<div class="blines" style="color:var(--muted)">${r.voids.map(v=>`<div><span style="text-decoration:line-through">${v.q} × ${esc(v.n)}</span><small>VOID · ${esc(v.reason)}</small></div>`).join("")}</div>`:""}
     <button class="btn btn-ghost" data-act="addmore" type="button">+ Add more items</button>
     <div style="border-top:1px dashed var(--line);margin-top:4px;padding-top:10px;display:grid;gap:8px">
     <b>💵 Bill-out</b>
@@ -400,7 +440,7 @@ function resActions(r){
     <button class="btn btn-green big" data-act="billed" type="button">✓ Payment received · close bill</button></div></div>`}
   if(r.status==="billed")return`<div class="box"><h4>Final bill</h4>${(r.items||[]).map(i=>`<div class="row"><span>${i.q} × ${esc(i.n)}</span><b>${peso(i.p*i.q)}</b></div>`).join("")}<div class="row" style="border-top:1px dashed var(--line);padding-top:6px"><span>Food total</span><b>${peso(r.bill)}</b></div><div class="row" style="color:var(--ok)"><span>Less reservation fee</span><b>−${peso(r.fee)}</b></div><div class="row tot"><span>Guest paid</span><span>${peso(Math.max(0,r.bill-r.fee))}</span></div></div><p class="note" style="text-align:center">Bill closed. 💚</p>`;
   return`<p class="note" style="text-align:center">Marked as no-show. The ₱200 fee is non-refundable.</p>`}
-let posId=null,posCat="All",posMode="res",payM="Cash";
+let ivIx=-1,posId=null,posCat="All",posMode="res",payM="Cash";
 function openWalk(){posMode="walk";posId="__walk";bills[posId]={};posCat="All";payM="Cash";
   $("#posTitle").textContent="New walk-in order";$("#posSub").textContent="Dine-in · pay at the counter";$("#posRTitle").textContent="Walk-in order";$("#posRSub").textContent="Tap food to add";
   $("#posWalk").hidden=false;$("#posTable").value="";$("#posCash").value="";$("#posSend").textContent="✓ Paid · record sale";
@@ -418,7 +458,7 @@ function openPos(rec){posMode="res";$("#posWalk").hidden=true;$("#posSend").text
   $("#posTabs").innerHTML=cats.map(c=>`<button type="button" data-pc="${c}" aria-pressed="${c===posCat}">${c}</button>`).join("");
   drawPos();$("#pos").classList.add("open");setTimeout(()=>$("#posClose").focus(),30)}
 function drawPos(){const cart=bills[posId]||{};
-  $("#posGrid").innerHTML=MENU.filter(m=>posCat==="All"||m.cat===posCat).map(m=>`<button type="button" class="pi ${cart[m.id]?"on":""}" data-pa="${m.id}" aria-label="Add ${m.n}">${cart[m.id]?`<span class="ct">${cart[m.id]}</span>`:""}<span class="em" style="background:${m.c}" aria-hidden="true">${m.e}</span><b>${m.n}</b><span>${peso(m.p)}</span></button>`).join("");
+  $("#posGrid").innerHTML=MENU.filter(m=>posCat==="All"||m.cat===posCat).map(m=>m.avail===false?`<div class="pi so" aria-label="${esc(m.n)} sold out"><span class="em" style="background:${m.c}" aria-hidden="true">${m.e}</span><b>${esc(m.n)}</b><span>Sold out</span></div>`:`<button type="button" class="pi ${cart[m.id]?"on":""}" data-pa="${m.id}" aria-label="Add ${esc(m.n)}">${cart[m.id]?`<span class="ct">${cart[m.id]}</span>`:""}<span class="em" style="background:${m.c}" aria-hidden="true">${m.e}</span><b>${m.n}</b><span>${peso(m.p)}</span></button>`).join("");
   const lines=Object.entries(cart).filter(([,q])=>q>0);
   $("#posLines").innerHTML=lines.length?lines.map(([id,q])=>{const m=MENU.find(x=>x.id===id);return`<div class="ln"><span class="nm">${m.n}<small>${peso(m.p)} each</small></span><div class="bq"><button type="button" data-pd="${id}" aria-label="Remove one ${m.n}">−</button><span>${q}</span><button type="button" data-pa="${id}" class="on" aria-label="Add one ${m.n}">+</button></div><b style="min-width:62px;text-align:right">${peso(m.p*q)}</b></div>`}).join(""):`<p class="note" style="text-align:center;padding:30px 0">Tap the food on the left to add it here.</p>`;
   $("#posTot").textContent=peso(lines.reduce((t,[id,q])=>t+MENU.find(x=>x.id===id).p*q,0));
@@ -441,14 +481,14 @@ $("#posSend").onclick=async()=>{if(posMode==="walk")return sendWalk();const rec=
   const b=$("#posSend");b.disabled=true;const id=posId;
   if(await set(id,{status:"dining",items},null)){closePos();panelSig="";toast("Sent to kitchen")}
   b.disabled=false};
-const VREASONS=["Wrong item entered","Customer changed their mind","Double entry","Customer cancelled"];
-function voidable(rec,isR){if(rec.void)return false;if(isR)return rec.status==="billed";return !["verify","payfail"].includes(rec.status)}
+const VREASONS=["Wrong item entered","Double entry","Customer changed order"];
+function voidable(rec,isR){if(rec.void||isR)return false;return rec.type==="dinein"&&!!rec.table}
 function voidSection(rec,isR){
   if(rec.void){const v=rec.void;return`<div class="voidbox"><h4>🚫 Voided</h4><div class="row"><span>Reason</span><b>${esc(v.reason)}</b></div><div class="row"><span>Approved by</span><b>${esc(v.by)}</b></div><div class="row"><span>When</span><b>${tm(v.at)}</b></div><p class="note">Not counted in sales.</p>${v.refund?(v.refunded?`<p style="color:var(--ok);font-weight:700">✓ Refunded ${peso(rec.total)}</p>`:`<p style="font-weight:700">⚠️ Refund ${peso(rec.total)} to the customer's ${esc(rec.pay.method)}</p><button class="btn btn-ghost" data-act="refunded" type="button">✓ Mark as refunded</button>`):""}</div>`}
   if(!voidable(rec,isR))return"";
   return`<button class="voidbtn" data-act="voidopen" type="button">🚫 Void this ${isR?"bill":"order"}</button>
   <div class="voidbox" id="voidForm" hidden><h4>🚫 Void ${isR?"bill":"order"} · manager approval</h4>
-    <label class="note" for="vWhy">Reason</label><select id="vWhy">${VREASONS.map(r=>`<option>${r}</option>`).join("")}<option value="other">Other…</option></select><input id="vOther" placeholder="Type the reason" hidden>
+    <label class="note" for="vWhy">Reason</label><select id="vWhy">${VREASONS.map(r=>`<option>${r}</option>`).join("")}</select>
     <label class="note" for="vPin">Manager PIN</label><input id="vPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
     <p class="note">Demo manager PIN: 1234</p>
     <button class="btn btn-bad big" data-act="voidgo" type="button">Confirm void</button></div>`}
@@ -457,7 +497,6 @@ function wire(rec){
   $$("#pb [data-act]").forEach(b=>b.onclick=()=>act(b.dataset.act,rec,b));
   $$("#pb [data-q]").forEach(b=>b.onclick=()=>{$("#rep").value=b.textContent;$("#rep").focus()});
   const w=$("#why");if(w)w.onchange=()=>{$("#whyOther").hidden=w.value!=="other"};
-  const vw=$("#vWhy");if(vw)vw.onchange=()=>{$("#vOther").hidden=vw.value!=="other"};
 
   if($("#repForm"))$("#repForm").onsubmit=async e=>{e.preventDefault();const v=$("#rep").value.trim();if(!v)return;$("#rep").value="";await say(sel,"staff",v);toast("Reply sent")};
 }
@@ -467,8 +506,13 @@ function toSheet(kind,r,extra){if(!SHEET_URL)return;const row={kind,code:r.code,
   fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(row)}).catch(()=>{})}
 async function act(a,rec,btn){
   const now=Date.now(),id=sel,log=[...(rec.log||[])];
+  if(a==="ivoid"){const it=(rec.items||[])[+btn.dataset.ix];if(!it)return;ivIx=+btn.dataset.ix;$("#ivForm").hidden=false;$("#ivName").textContent=it.q+" × "+it.n;$("#ivQty").value=it.q;$("#ivQty").max=it.q;$("#ivWhy").focus();return}
+  if(a==="ivgo"){const items=(rec.items||[]).map(i=>({...i}));const it=items[ivIx];if(!it)return;const q=Math.min(it.q,Math.max(1,+$("#ivQty").value.replace(/\D/g,"")||1));
+    const pin=$("#ivPin").value;if(!pin||!(await pinOk(pin))){$("#ivPin").value="";$("#ivPin").focus();return toast("Wrong manager PIN.")}
+    it.q-=q;const voids=[...(rec.voids||[]),{id:it.id,n:it.n,p:it.p,q,reason:$("#ivWhy").value,by:(auth.currentUser&&auth.currentUser.email)||"staff",at:now}];
+    btn.disabled=true;if(await set(id,{items:items.filter(i=>i.q>0),voids},null)){toast(`Voided ${q} × ${it.n}`)}else btn.disabled=false;return}
   if(a==="voidopen"){$("#voidForm").hidden=false;btn.hidden=true;$("#vWhy").focus();return}
-  if(a==="voidgo"){let why=$("#vWhy").value;if(why==="other"){why=$("#vOther").value.trim();if(!why)return toast("Please type the reason.")}
+  if(a==="voidgo"){let why=$("#vWhy").value;
     const pin=$("#vPin").value;if(!pin||!(await pinOk(pin))){$("#vPin").value="";$("#vPin").focus();return toast("Wrong manager PIN.")}
     const online=!isRes(id)&&rec.type!=="dinein";btn.disabled=true;
     const ok=await set(id,{void:{reason:why,by:(auth.currentUser&&auth.currentUser.email)||"staff",at:now,refund:online,refunded:false}},online?`Your order was cancelled: ${why}. We'll refund ${peso(rec.total)} to your ${rec.pay.method}. Sorry for the trouble.`:null);
