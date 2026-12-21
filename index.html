@@ -615,7 +615,7 @@ function drawPanel(opening){
   $("#phTitle").innerHTML=`<p class="note">${isR?"Reservation":"Order"} · ${ago(rec.created)}</p><h3 style="font-family:ui-monospace,monospace">${esc(rec.code)}</h3>`;
   const due=isR?rec.fee:rec.total;
   const proof=`<div class="box"><h4>Payment</h4><div class="proof"><div class="img">${rec.pay&&rec.pay.proof?`<img src="${esc(rec.pay.proof)}" alt="Payment screenshot from the customer">`:`<div class="fake" aria-label="Sample payment screenshot"><b>GCash</b><span>${peso(due)}<br><small style="font-weight:500">Sample receipt</small></span></div>`}</div>
-    <div style="display:grid;gap:6px"><div class="note">Reference number</div><div class="ref">${esc(rec.pay&&rec.pay.ref)}</div><div class="note">Amount due: <b style="color:var(--ink)">${peso(due)}</b></div>
+    <div style="display:grid;gap:6px"><div class="note">Reference number</div><div class="ref">${rec.pay&&rec.pay.ref?esc(rec.pay.ref):`<span class="note">Not typed. Check the screenshot.</span>`}</div><div class="note">Amount due: <b style="color:var(--ink)">${peso(due)}</b></div>
     <div class="checks"><span>☐ Open GCash or Maya and find this reference</span><span>☐ Amount matches</span><span>☐ Sent to Coastal Biryani's number</span></div></div></div></div>`;
   const mob=m=>esc(m).replace(/(\d{4})(\d{3})(\d+)/,"$1 $2 $3");
   let body="";
