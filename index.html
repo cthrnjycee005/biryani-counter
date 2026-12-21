@@ -398,7 +398,7 @@ $("#posSend").onclick=async()=>{const rec=RES.find(x=>x._id===posId);if(!rec)ret
   const add=Object.entries(cart).filter(([,q])=>q>0).map(([mid,q])=>{const m=MENU.find(x=>x.id===mid);return{id:mid,n:m.n,p:m.p,q}});if(!add.length)return toast("Tap the food to add what the guests ordered.");
   const items=[...(rec.items||[]).map(i=>({...i}))];add.forEach(x=>{const f=items.find(i=>i.id===x.id);f?f.q+=x.q:items.push(x)});
   const b=$("#posSend");b.disabled=true;const id=posId;
-  if(await set(id,{status:"dining",items},`${rec.status==="dining"?"Added to your order":"Your order is in the kitchen"} 🍳: ${add.map(i=>i.q+"× "+i.n).join(", ")}`)){closePos();panelSig="";toast("Sent to kitchen")}
+  if(await set(id,{status:"dining",items},null)){closePos();panelSig="";toast("Sent to kitchen")}
   b.disabled=false};
 function failForm(){return`<div class="reason" id="reason" hidden><label class="note" for="why">Tell the customer why</label><select id="why">${REASONS.map(r=>`<option>${r}</option>`).join("")}<option value="other">Other…</option></select><input id="whyOther" placeholder="Type the reason" hidden><button class="btn btn-red" data-act="sendfail" type="button">Send notice to customer</button></div>`}
 function wire(rec){
@@ -422,10 +422,10 @@ async function act(a,rec,btn){
     log.push({s:nx,t:now});btn.disabled=true;
     if(await set(id,{status:nx,log},txt)){toast({paid:"Payment confirmed. Customer notified.",cooking:"Customer sees: Cooking",ready:"Customer notified: ready",done:"Order completed"}[a]);if(a==="done"){toSheet("order",rec);closePanel()}}else btn.disabled=false;return}
   if(a==="rpaid"){if(await set(id,{status:"confirmed"},`Payment received ✓ Your table is confirmed. Show code ${rec.code} when you arrive.`))toast("Table confirmed. Guest notified.");return}
-  if(a==="arrived"){if(await set(id,{status:"arrived"},"Welcome to Hapag Kitchen! You're checked in. 🍽️ Our staff will take your order. Your ₱200 will be deducted from your bill."))toast("Guest checked in");return}
+  if(a==="arrived"){if(await set(id,{status:"arrived"},"Welcome to Hapag Kitchen! You're checked in and your booking is complete. 🍽️ Please order with our staff. Your ₱200 will be deducted from your bill."))toast("Guest checked in");return}
   if(a==="addmore"||a==="openpos"){openPos(rec);return}
   if(a==="billed"){const items=rec.items||[];const v=items.reduce((t,i)=>t+i.p*i.q,0);if(!v)return toast("No items in this order yet.");
-    btn.disabled=true;if(await set(id,{status:"billed",bill:v,items,billedAt:now},`Thank you for dining with us! 💚 Food total ${peso(v)} less your ₱${rec.fee} reservation fee = ${peso(Math.max(0,v-rec.fee))} paid.`)){toast("Bill closed · ₱200 deducted");toSheet("dinein",{...rec,items},{bill:v})}else btn.disabled=false;return}
+    btn.disabled=true;if(await set(id,{status:"billed",bill:v,items,billedAt:now},null)){toast("Bill closed · ₱200 deducted");toSheet("dinein",{...rec,items},{bill:v})}else btn.disabled=false;return}
   if(a==="noshow"){if(!btn.dataset.arm){btn.dataset.arm="1";btn.textContent="Tap again to confirm";return}
     if(await set(id,{status:"noshow"},"Your reservation has expired after the 15-minute grace period. Since you didn't show up, the ₱200 reservation fee is non-refundable."))toast("Marked as no-show");return}
 }
