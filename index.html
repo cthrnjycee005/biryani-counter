@@ -142,6 +142,13 @@ td b{display:block}td small{color:var(--muted)}
 tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoration:line-through}.voidbox{border:1.5px solid #EBB7B1;background:#FDF2F0;border-radius:14px;padding:12px 14px;display:grid;gap:8px;font-size:14px}.voidbox .row{display:flex;justify-content:space-between;gap:10px}.voidbox .row span{color:var(--ink2)}.voidbox h4{color:var(--bad);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}.voidbox select,.voidbox input{border:1.5px solid var(--line);border-radius:10px;padding:10px;width:100%;background:#fff;font-size:16px}.voidbtn{background:none;border:0;color:var(--bad);font-weight:700;text-decoration:underline;padding:6px;justify-self:center}
 .pos .pi.so{opacity:.45;filter:grayscale(1)}
 .mtop{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:12px}.madd{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px;margin-bottom:14px}.mgrid{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr;gap:10px}.mgrid .wide{grid-column:1/-1}.mgrid label{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-bottom:4px}.mgrid input,.mgrid select,.mprice{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;font-size:15px;background:#fff}.mprice{width:96px}.sw2{position:relative;width:52px;height:30px;border-radius:999px;border:0;background:#D8D2C6;transition:.2s}.sw2::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}.sw2[aria-checked="true"]{background:var(--ok)}.sw2[aria-checked="true"]::after{left:25px}.memo{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:22px}tr.off td{opacity:.55}@media(max-width:760px){.mgrid{grid-template-columns:1fr 1fr}}
+.dlg{background:#fff;border-radius:22px;max-width:440px;width:100%;padding:22px;display:grid;gap:10px;max-height:94vh;overflow:auto}
+.dlg h3{font-size:23px}.dlg label{font-size:13px;font-weight:700;color:var(--ink2);margin-top:4px}
+.dlg input{border:1.5px solid var(--line);border-radius:12px;padding:12px;font-size:20px;letter-spacing:.3em;width:100%}
+.dlg .warn{background:#FDF2F0;border:1.5px solid #EBB7B1;border-radius:14px;padding:12px 14px;font-size:14px;color:#7E2A24;display:grid;gap:6px}
+.dlg .warn ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.dlg .keep{display:flex;gap:8px;background:#EFF8F2;border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--green)}
+.dlg .dbtns{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:6px}.dlg .dbtns .btn{padding:14px}
 .startorder{display:grid;gap:10px;background:#EFF8F2;border-radius:12px;padding:14px;text-align:center}
 @media(max-width:820px){.pos{padding:0}.pos .box2{grid-template-columns:1fr;grid-template-rows:1fr auto;height:100vh;border-radius:0}.pos .right{border-left:0;border-top:1px solid var(--line);max-height:42vh}.pos .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -166,7 +173,7 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
   <div class="top"><div class="in">
     <div class="logo"><i>🍲</i>Hapag Kitchen <small>Counter</small></div>
     <div class="tabs" role="tablist"><button role="tab" id="tabO" aria-selected="true" aria-controls="ordersView">🧾 Orders <span class="pill" id="pO">0</span></button><button role="tab" id="tabW" aria-selected="false" aria-controls="walkView">🚶 Walk-in <span class="pill" id="pW" hidden>0</span></button><button role="tab" id="tabR" aria-selected="false" aria-controls="resView">📅 Reservations <span class="pill" id="pR">0</span></button><button role="tab" id="tabM" aria-selected="false" aria-controls="menuView">📋 Menu</button></div>
-    <div class="right"><span class="live"><i></i>Live</span><button class="btn btn-bad" id="wipe" type="button">Clear today's records</button><button class="btn btn-ghost" id="lock" type="button">Sign out</button></div>
+    <div class="right"><span class="live"><i></i>Live</span><button class="btn btn-ghost" id="pinBtn" type="button">🔑 Manager PIN</button><button class="btn btn-bad" id="wipe" type="button">Clear today's records</button><button class="btn btn-ghost" id="lock" type="button">Sign out</button></div>
   </div></div>
   <main>
     <div class="kpis k3"><div class="kpi"><small>🧾 Pickup & delivery orders today</small><b id="kOrders">0</b><em id="kOrdersSub"></em></div><div class="kpi"><small>🍽️ Dine-in today</small><b id="kRes">0</b><em id="kResSub"></em></div><div class="kpi kgreen"><small>💰 Total sales today</small><b id="kSales">₱0</b><em id="kSalesSub"></em></div></div>
@@ -205,13 +212,24 @@ tr.voided td{color:var(--muted)}tr.voided .amt,tr.voided td small{text-decoratio
   <div class="right"><div class="rh"><b id="posRTitle">New order</b><small id="posRSub"></small></div><div class="rl" id="posLines"></div>
     <div class="rf"><div class="wfields" id="posWalk" hidden><label for="posTable">Table number</label><input id="posTable" inputmode="numeric" placeholder="e.g. 5" maxlength="3"><label>Payment</label><div class="paym" id="posPay" role="group" aria-label="Payment method"><button type="button" data-pm="Cash" aria-pressed="true">💵 Cash</button><button type="button" data-pm="GCash" aria-pressed="false">GCash</button><button type="button" data-pm="Maya" aria-pressed="false">Maya</button></div><div id="cashBox" class="wfields"><label for="posCash">Cash received</label><input id="posCash" inputmode="numeric" placeholder="₱0"><div class="chg"><span>Change</span><span id="posChange">₱0</span></div></div></div><div class="t"><span>Total</span><span id="posTot">₱0</span></div><button class="btn btn-red big" id="posSend" type="button">🍳 Send to kitchen</button></div></div>
 </div></div>
-<div class="pos" id="wipeDlg" role="dialog" aria-modal="true" aria-labelledby="wipeT"><div class="voidbox" style="background:#fff;max-width:420px;width:100%;padding:22px;border-radius:20px">
-  <h4 id="wipeT" style="font-size:14px">🗑️ Clear today's records · manager only</h4>
-  <p style="font-size:14px">This deletes <b id="wipeSum"></b>. It can't be undone.</p>
-  <p class="note">Kept: reservations for the coming days, and the menu.</p>
-  <label class="note" for="wipePin">Manager PIN</label><input id="wipePin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
-  
-  <div class="two"><button class="btn btn-ghost big" id="wipeNo" type="button">Cancel</button><button class="btn btn-bad big" id="wipeGo" type="button">Delete today's records</button></div>
+<div class="pos" id="wipeDlg" role="dialog" aria-modal="true" aria-labelledby="wipeT"><div class="dlg">
+  <h3 id="wipeT">🗑️ Clear today's records</h3>
+  <p class="note">Manager only</p>
+  <div class="warn"><b>Before you clear, please remember:</b>
+    <ul><li>This deletes <b id="wipeSum"></b>.</li><li>It <b>can't be undone</b>. Deleted records can't be brought back.</li><li>Make sure today's sales are already recorded or saved first.</li><li>Do this only at the <b>end of the day</b>, after the last order.</li></ul></div>
+  <div class="keep">✅ <span>Not deleted: reservations for the coming days, and the menu.</span></div>
+  <label for="wipePin">Manager PIN</label><input id="wipePin" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••">
+  <div class="dbtns"><button class="btn btn-ghost" id="wipeNo" type="button">Cancel</button><button class="btn btn-red" id="wipeGo" type="button">Delete today's records</button></div>
+</div></div>
+<div class="pos" id="pinDlg" role="dialog" aria-modal="true" aria-labelledby="pinT"><div class="dlg">
+  <h3 id="pinT">🔑 Change manager PIN</h3>
+  <p class="note">The manager PIN is needed to void orders and to clear today's records.</p>
+  <div class="warn" id="pinWarn"><b>You're still using the starting PIN.</b> Please change it now so only the manager knows it.</div>
+  <label for="pinOld">Current PIN</label><input id="pinOld" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+  <label for="pinNew">New PIN (4 to 6 numbers)</label><input id="pinNew" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+  <label for="pinNew2">Type the new PIN again</label><input id="pinNew2" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+  <div class="keep">💡 <span>Keep it secret. Don't use birthdays or 1234. Don't write it near the counter.</span></div>
+  <div class="dbtns"><button class="btn btn-ghost" id="pinNo" type="button">Cancel</button><button class="btn btn-green" id="pinGo" type="button">Save new PIN</button></div>
 </div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -259,7 +277,9 @@ const DEFAULT_MENU=[
 let MENU=DEFAULT_MENU,MENU_LIVE=false;
 const bills={},adding={};
 const MANAGER_PIN_HASH="237d124b5e5289a0ee280eabc2a9484a26363c412f2e88477464c33df2a5188d"; /* demo manager PIN: 1234 */
-async function pinOk(pin){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("hapag:"+pin));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("")===MANAGER_PIN_HASH}
+let PIN_HASH=null,PIN_SET=false;
+async function hashPin(pin){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("hapag:"+pin));return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("")}
+async function pinOk(pin){return (await hashPin(pin))===(PIN_HASH||MANAGER_PIN_HASH)}
 const live=o=>!o.void;
 
 /* ---------- login ---------- */
@@ -275,6 +295,7 @@ onAuthStateChanged(auth,u=>{unsubs.forEach(f=>f());unsubs=[];
 /* ---------- live data ---------- */
 let ORDERS=[],RES=[],ready={o:false,r:false},sel=null,selMsgs=[],msgUnsub=null;
 function listen(){
+  unsubs.push(onSnapshot(doc(fs,"settings","manager"),d=>{const v=d.exists&&d.exists()?d.data():null;PIN_HASH=v&&v.pinHash||null;PIN_SET=!!PIN_HASH;const w=$("#pinWarn");if(w)w.hidden=PIN_SET},err=>console.error(err)));
   unsubs.push(onSnapshot(collection(fs,"menu"),q=>{const L=q.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(a.sort??999)-(b.sort??999));MENU_LIVE=L.length>0;MENU=MENU_LIVE?L:DEFAULT_MENU;drawMenuAdmin();if($("#pos").classList.contains("open"))drawPos()},err=>console.error(err)));
   unsubs.push(onSnapshot(query(collection(fs,"orders"),orderBy("created","desc"),limit(200)),q=>{
     if(ready.o)q.docChanges().forEach(c=>{if(c.type==="added")toast("New order "+c.doc.data().code+" 🔔")});
@@ -295,6 +316,17 @@ function todayRecs(){const sod=startOfDay(),t=(d=>d.getFullYear()+"-"+String(d.g
   const o=ORDERS.filter(x=>x.created>=sod);const r=RES.filter(x=>x.date===t||(x.arrivedAt||x.billedAt||0)>=sod||(x.date<t&&x.created>=sod));return{o,r}}
 $("#wipe").onclick=()=>{const{o,r}=todayRecs();$("#wipeSum").textContent=`${o.length} order${o.length===1?"":"s"} and ${r.length} reservation${r.length===1?"":"s"} from today`;$("#wipePin").value="";$("#wipeDlg").classList.add("open");setTimeout(()=>$("#wipePin").focus(),30)};
 $("#wipeNo").onclick=()=>$("#wipeDlg").classList.remove("open");
+$("#pinBtn").onclick=()=>{["#pinOld","#pinNew","#pinNew2"].forEach(x=>$(x).value="");$("#pinWarn").hidden=PIN_SET;$("#pinDlg").classList.add("open");setTimeout(()=>$("#pinOld").focus(),30)};
+$("#pinNo").onclick=()=>$("#pinDlg").classList.remove("open");
+$("#pinDlg").onclick=e=>{if(e.target.id==="pinDlg")$("#pinDlg").classList.remove("open")};
+$("#pinGo").onclick=async()=>{const o=$("#pinOld").value,n=$("#pinNew").value,n2=$("#pinNew2").value;
+  if(!(await pinOk(o))){$("#pinOld").value="";$("#pinOld").focus();return toast("The current PIN is wrong.")}
+  if(!/^\d{4,6}$/.test(n))return toast("The new PIN must be 4 to 6 numbers.");
+  if(n!==n2)return toast("The new PINs don't match.");
+  if(["1234","0000","1111","123456"].includes(n))return toast("Please choose a harder PIN.");
+  const b=$("#pinGo");b.disabled=true;
+  try{await setDoc(doc(fs,"settings","manager"),{pinHash:await hashPin(n),changedBy:(auth.currentUser&&auth.currentUser.email)||"staff",changedAt:Date.now()});$("#pinDlg").classList.remove("open");toast("Manager PIN changed ✓")}
+  catch(e){console.error(e);toast("Couldn't save. Please publish the new Firebase rules first.")}b.disabled=false};
 $("#wipeDlg").onclick=e=>{if(e.target.id==="wipeDlg")$("#wipeDlg").classList.remove("open")};
 $("#wipeGo").onclick=async()=>{const pin=$("#wipePin").value;if(!pin||!(await pinOk(pin))){$("#wipePin").value="";$("#wipePin").focus();return toast("Wrong manager PIN.")}
   const b=$("#wipeGo");b.disabled=true;b.textContent="Deleting…";closePanel();const{o,r}=todayRecs();let n=0;
