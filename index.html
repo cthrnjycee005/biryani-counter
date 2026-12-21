@@ -260,6 +260,18 @@ tr.rowbtn:hover td{background:#F5F8F9}
 .pos .pi .ct{background:var(--saffron);border-radius:8px}
 .pos .rh b{font-weight:400}
 @media(max-width:640px){.tabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.tabs button{flex:none!important;white-space:nowrap;font-size:14px;padding:8px 12px}.top .right{width:100%;margin-left:0;flex-wrap:wrap}.top .right .btn{flex:1 1 auto;padding:9px 10px;font-size:13px}}
+.zoomable{all:unset;cursor:zoom-in;position:relative;display:block;width:100%;height:100%}
+.zoomable img{width:100%;height:100%;object-fit:cover;display:block}
+.zoomable span{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;text-align:center;padding:4px 2px}
+.zoomable:focus-visible{outline:3px solid var(--wave);outline-offset:2px}
+.lightbox{position:fixed;inset:0;z-index:2147483000;background:#0B0B0D;display:flex;flex-direction:column}
+.lightbox[hidden]{display:none}
+.lb-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;color:#fff;gap:10px}
+.lb-bar b{font-size:15px}
+.lb-bar .btn{background:#2E3138;color:#fff;border:0}
+.lb-body{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:0 12px 20px;-webkit-overflow-scrolling:touch}
+.lb-body img{max-width:min(100%,560px);height:auto;border-radius:10px;cursor:zoom-in;background:#fff}
+.lb-body.big img{max-width:none;width:min(1200px,200%);cursor:zoom-out}
 </style>
 <meta name="theme-color" content="#1C1D21">
 </head>
@@ -614,7 +626,7 @@ function drawPanel(opening){
   if(opening){lastFocus=document.activeElement;$("#panel").classList.add("open");$("#scrim").classList.add("open")}
   $("#phTitle").innerHTML=`<p class="note">${isR?"Reservation":"Order"} · ${ago(rec.created)}</p><h3 style="font-family:ui-monospace,monospace">${esc(rec.code)}</h3>`;
   const due=isR?rec.fee:rec.total;
-  const proof=`<div class="box"><h4>Payment</h4><div class="proof"><div class="img">${rec.pay&&rec.pay.proof?`<img src="${esc(rec.pay.proof)}" alt="Payment screenshot from the customer">`:`<div class="fake" aria-label="Sample payment screenshot"><b>GCash</b><span>${peso(due)}<br><small style="font-weight:500">Sample receipt</small></span></div>`}</div>
+  const proof=`<div class="box"><h4>Payment</h4><div class="proof"><div class="img">${rec.pay&&rec.pay.proof?`<button type="button" class="zoomable" data-zoom="1" aria-label="View the full payment screenshot"><img src="${esc(rec.pay.proof)}" alt="Payment screenshot from the customer"><span>🔍 Tap to view</span></button>`:`<div class="fake" aria-label="Sample payment screenshot"><b>GCash</b><span>${peso(due)}<br><small style="font-weight:500">Sample receipt</small></span></div>`}</div>
     <div style="display:grid;gap:6px"><div class="note">Reference number</div><div class="ref">${rec.pay&&rec.pay.ref?esc(rec.pay.ref):`<span class="note">Not typed. Check the screenshot.</span>`}</div><div class="note">Amount due: <b style="color:var(--ink)">${peso(due)}</b></div>
     <div class="checks"><span>☐ Open GCash or Maya and find this reference</span><span>☐ Amount matches</span><span>☐ Sent to Coastal Biryani's number</span></div></div></div></div>`;
   const mob=m=>esc(m).replace(/(\d{4})(\d{3})(\d+)/,"$1 $2 $3");
@@ -761,6 +773,19 @@ async function act(a,rec,btn){
     if(await set(id,{status:"noshow"},"Your reservation has expired after the 15-minute grace period. Since you didn't show up, the ₱200 reservation fee is non-refundable."))toast("Marked as no-show");return}
 }
 }
+</script>
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Payment screenshot">
+  <div class="lb-bar"><b>Payment screenshot</b><span style="display:flex;gap:8px"><button class="btn" type="button" id="lbZoom">Zoom in</button><button class="btn" type="button" id="lbClose">Close ✕</button></span></div>
+  <div class="lb-body" id="lbBody"><img id="lbImg" alt="Payment screenshot from the customer"></div>
+</div>
+<script>
+(()=>{const lb=document.getElementById("lightbox"),body=document.getElementById("lbBody"),img=document.getElementById("lbImg"),z=document.getElementById("lbZoom");let back=null;
+ const setZ=on=>{body.classList.toggle("big",on);z.textContent=on?"Zoom out":"Zoom in"};
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-zoom]");if(!b)return;const src=b.querySelector("img").src;back=b;img.src=src;setZ(false);lb.hidden=false;document.getElementById("lbClose").focus()});
+ const close=()=>{lb.hidden=true;img.removeAttribute("src");back&&back.focus()};
+ document.getElementById("lbClose").onclick=close;z.onclick=()=>setZ(!body.classList.contains("big"));img.onclick=()=>setZ(!body.classList.contains("big"));
+ lb.addEventListener("click",e=>{if(e.target===lb||e.target===body)close()});
+ document.addEventListener("keydown",e=>{if(!lb.hidden&&e.key==="Escape"){e.stopPropagation();close()}},true)})();
 </script>
 </body>
 </html>
