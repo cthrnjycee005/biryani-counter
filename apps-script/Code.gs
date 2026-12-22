@@ -269,7 +269,7 @@ body{padding:0!important;background:#fff!important;font-family:Roboto,Arial,sans
 <div class="top"><button class="nav" id="p" title="Previous month">‹</button><b id="m">Loading…</b><button class="nav" id="n" title="Next month">›</button></div>
 <div class="wrap"><table><thead><tr><th>Su</th><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th></tr></thead><tbody id="g"></tbody></table>
 <div class="key">Gold = has bookings · tap a day to see them</div>
-<h3 id="lt">Bookings</h3><div id="l"></div><button class="re" id="r">↻ Refresh</button></div>
+<div id="err" hidden style="margin:8px 0;padding:8px 10px;border-radius:6px;background:#FBE9E7;color:#8A2A12;font-size:12px"></div><h3 id="lt">Bookings</h3><div id="l"></div><button class="re" id="r">↻ Refresh</button></div>
 </div>
 <script>
 const tab=t=>{document.getElementById("tR").classList.toggle("on",t==="r");document.getElementById("tB").classList.toggle("on",t==="b");document.getElementById("rec").hidden=t!=="r";document.getElementById("bk").hidden=t!=="b"};
@@ -280,7 +280,8 @@ function poll(){if(busy||document.hidden)return;busy=true;google.script.run.with
 setInterval(poll,1200);
 let D={today:"",list:[]},Y,M,SEL=null;const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const pad=n=>String(n).padStart(2,"0"),iso=(y,m,d)=>y+"-"+pad(m+1)+"-"+pad(d),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-function load(){google.script.run.withSuccessHandler(d=>{D=d;if(Y==null){Y=+d.today.slice(0,4);M=+d.today.slice(5,7)-1}draw()}).getBookings()}
+(()=>{const t=new Date();Y=t.getFullYear();M=t.getMonth();D.today=iso(Y,M,t.getDate())})();
+function load(){document.getElementById("err").hidden=true;google.script.run.withFailureHandler(e=>{const x=document.getElementById("err");x.hidden=false;x.textContent="Couldn't load bookings. Tap Refresh. ("+String(e&&e.message||e).slice(0,120)+")"}).withSuccessHandler(d=>{if(d&&d.today){D=d}draw()}).getBookings()}
 function draw(){document.getElementById("m").textContent=MN[M]+" "+Y;const start=new Date(Y,M,1).getDay(),days=new Date(Y,M+1,0).getDate();
  const per={};D.list.forEach(b=>{(per[b.date]=per[b.date]||[]).push(b)});let h="";
  for(let w=0;w<6;w++){h+="<tr>";for(let k=0;k<7;k++){const day=w*7+k-start+1;if(day<1||day>days){h+="<td></td>";continue}
@@ -292,7 +293,7 @@ function draw(){document.getElementById("m").textContent=MN[M]+" "+Y;const start
  document.getElementById("l").innerHTML=show.length?show.map(b=>'<div class="b'+(b.status==="verify"?" v":"")+'"><div class="t">'+esc(b.name)+" · "+esc(b.pax)+(b.pax==1?" guest":" guests")+'</div><div class="s">'+new Date(b.date+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+" · "+esc(b.time)+" · "+esc(b.code)+(b.status==="verify"?" · ⏳ checking payment":"")+"</div></div>").join(""):'<div class="none">No bookings'+(SEL?" on this day":" this month")+"</div>"}
 document.getElementById("g").onclick=e=>{const t=e.target.closest("td[data-d]");if(!t)return;SEL=SEL===t.dataset.d?null:t.dataset.d;draw()};
 document.getElementById("p").onclick=()=>{M--;if(M<0){M=11;Y--}SEL=null;draw()};document.getElementById("n").onclick=()=>{M++;if(M>11){M=0;Y++}SEL=null;draw()};
-document.getElementById("r").onclick=load;load();setInterval(load,60000);
+document.getElementById("r").onclick=load;draw();load();setInterval(load,60000);
 </script></body></html>`;
 
 function bookSheet_(ss) {
