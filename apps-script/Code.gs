@@ -17,7 +17,7 @@ const TZ = "Asia/Manila";
 const COLS = { dinein: 1, online: 2, reservation: 3 };
 const HEAD = ["Walk-in", "Delivery / Pick-up", "Reservation"];
 const GOLD = "#D9A24E", DARK = "#1E1B18", CREAM = "#F6EBD6", LINE = "#E6DCCB";
-const PHOTO = "https://cthrnjycee005.github.io/hapag-kitchen/sheet/photo-sm.jpg";
+const PHOTO = "https://cthrnjycee005.github.io/hapag-kitchen/sheet/photo-wide.jpg";
 const TOP = 3;        // row of the column titles; names start below it
 
 /* ---------- the counter sends a sale ---------- */
@@ -152,7 +152,7 @@ function monthSheet_(ss, when) {
 function style_(sh) {
   if (sh.getMaxColumns() > 3) sh.deleteColumns(4, sh.getMaxColumns() - 3);
   sh.setHiddenGridlines(true);
-  sh.setColumnWidths(1, 3, 260);
+  sh.setColumnWidths(1, 3, 450);
   const n = sh.getMaxRows();
   sh.getRange(1, 1, n, 3).setFontFamily("Roboto").setFontSize(10).setVerticalAlignment("middle").setFontColor("#2B2622");
   // banner: the name as real text (sharp) + the food photo
