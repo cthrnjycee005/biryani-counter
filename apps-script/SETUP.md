@@ -11,7 +11,8 @@ Do this while signed in to the **owner's Google account**, so the Sheet belongs 
 3. Click **Save** (the disk icon).
 
 ## 3. Try it
-1. In the bar at the top, choose the function **testSale**, then click **Run**.
+1. In the bar at the top, choose the function **setupSheet**, then click **Run**. This makes this month's tab with the three columns.
+2. Optional: choose **testSale** and click **Run** to add a sample name.
 2. Google asks for permission the first time: **Review permissions** → pick the owner's account → **Advanced** → **Go to (project name)** → **Allow**.
 3. Go back to the Sheet. A new tab named after this month appears, with **Test Customer** under *Delivery / Pick-up*. (The link opens only after step 4.)
 
@@ -33,3 +34,6 @@ Do this while signed in to the **owner's Google account**, so the Sheet belongs 
 
 ## If you edit the script later
 Use **Deploy → Manage deployments → ✏ Edit → Version: New version → Deploy**. That way the link stays the same.
+
+## Updating the script
+Paste the new Code.gs, Save, run **setupSheet**, then **Deploy → Manage deployments → ✏ Edit → Version: New version → Deploy**. The /exec link stays the same.

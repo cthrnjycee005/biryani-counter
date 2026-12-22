@@ -46,9 +46,10 @@ function save_(d) {
   if (props.getProperty(key) !== dayLabel || !dayRow) {
     dayRow = Math.max(lastRowAll_(sh), 1) + 1 + (lastRowAll_(sh) > 1 ? 1 : 0);
     const r = sh.getRange(dayRow, 1, 1, 3);
-    r.merge().setValue(dayLabel).setFontWeight("bold").setFontColor(DARK)
-      .setBackground("#F6EBD6").setHorizontalAlignment("left").setFontSize(11);
-    sh.setRowHeight(dayRow, 26);
+    r.merge().setValue("📅  " + dayLabel).setFontWeight("bold").setFontColor(DARK).setFontFamily("Georgia")
+      .setBackground("#F6EBD6").setHorizontalAlignment("left").setFontSize(11)
+      .setBorder(true, true, true, true, null, null, "#E6DCCB", SpreadsheetApp.BorderStyle.SOLID);
+    sh.setRowHeight(dayRow, 30);
     props.setProperty(key, dayLabel);
     props.setProperty(key + "_row", String(dayRow));
   }
@@ -58,7 +59,7 @@ function save_(d) {
   const url = ScriptApp.getService().getUrl() + "?r=" + encodeURIComponent(d.code);
   const label = clean_(d.name) || d.code;
   const rich = SpreadsheetApp.newRichTextValue().setText(label).setLinkUrl(url).build();
-  sh.getRange(row, col).setRichTextValue(rich).setNote(d.code + " · ₱" + money_(d.total));
+  sh.getRange(row, col).setRichTextValue(rich).setNote(d.code + " · ₱" + money_(d.total)).setFontColor("#9C5B12").setHorizontalAlignment("left");
 }
 
 /* ---------- clicking a name opens the receipt ---------- */
@@ -134,15 +135,32 @@ function monthSheet_(ss, when) {
   let sh = ss.getSheetByName(name);
   if (sh) return sh;
   sh = ss.insertSheet(name, 0);
-  sh.getRange(1, 1, 1, 3).setValues([HEAD]).setFontWeight("bold").setFontColor("#fff").setBackground(DARK)
-    .setHorizontalAlignment("center").setFontSize(12);
-  sh.setRowHeight(1, 34);
-  sh.setFrozenRows(1);
-  sh.setColumnWidths(1, 3, 240);
-  if (sh.getMaxColumns() > 3) sh.deleteColumns(4, sh.getMaxColumns() - 3);
+  style_(sh);
   const def = ss.getSheetByName("Sheet1");
   if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
   return sh;
+}
+
+function style_(sh) {
+  if (sh.getMaxColumns() > 3) sh.deleteColumns(4, sh.getMaxColumns() - 3);
+  sh.setHiddenGridlines(true);
+  sh.setColumnWidths(1, 3, 260);
+  const all = sh.getRange(1, 1, sh.getMaxRows(), 3);
+  all.setFontFamily("Roboto").setFontSize(11).setVerticalAlignment("middle").setFontColor("#2B2622");
+  // column lines so the three lists read clearly
+  all.setBorder(null, true, null, true, true, null, "#E6DCCB", SpreadsheetApp.BorderStyle.SOLID);
+  sh.getRange(1, 1, 1, 3).setValues([HEAD]).setFontWeight("bold").setFontColor(GOLD).setBackground(DARK)
+    .setHorizontalAlignment("center").setFontSize(12).setFontFamily("Georgia")
+    .setBorder(null, null, true, null, null, null, GOLD, SpreadsheetApp.BorderStyle.SOLID_THICK);
+  sh.setRowHeight(1, 40);
+  sh.setRowHeightsForced(2, sh.getMaxRows() - 1, 26);
+  sh.setFrozenRows(1);
+  sh.setTabColor(GOLD);
+}
+
+/* run once from the editor: makes this month's tab right away */
+function setupSheet() {
+  monthSheet_(SpreadsheetApp.getActive(), new Date());
 }
 
 function dataSheet_(ss) {
