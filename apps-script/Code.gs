@@ -56,6 +56,8 @@ function save_(d) {
   const props = PropertiesService.getDocumentProperties();
   const key = "day_" + sh.getSheetId();
   let dayRow = Number(props.getProperty(key + "_row") || 0);
+  // the date row may have been deleted by hand: check it's still there
+  if (dayRow && String(sh.getRange(dayRow, 1).getValue()).indexOf(dayLabel) < 0) dayRow = 0;
   if (props.getProperty(key) !== dayLabel || !dayRow) {
     const last = lastRowList_(sh);
     dayRow = last + (last > TOP ? 2 : 1);
