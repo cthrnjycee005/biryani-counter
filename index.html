@@ -272,6 +272,8 @@ tr.rowbtn:hover td{background:#F5F8F9}
 .lb-body{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:0 12px 20px;-webkit-overflow-scrolling:touch}
 .lb-body img{max-width:min(100%,560px);height:auto;border-radius:10px;cursor:zoom-in;background:#fff}
 .lb-body.big img{max-width:none;width:min(1200px,200%);cursor:zoom-out}
+.pos .pi .em{overflow:hidden}.pos .pi .em img{width:100%;height:100%;object-fit:cover;display:block}.memo{overflow:hidden}.memo img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+#posClose{background:#33363D!important;color:#fff!important;border:0!important;font-size:22px}
 </style>
 <meta name="theme-color" content="#1C1D21">
 </head>
@@ -555,11 +557,15 @@ function render(){
 }
 const ICONS=[["🍗","#F6D9B8"],["🍳","#F3CDB6"],["🥩","#EFD2C4"],["🐟","#D6E6E4"],["🍲","#DCE8CF"],["🥜","#F1DFB8"],["🥓","#F3D3C0"],["🍜","#F5E3B5"],["🍛","#F4DDC2"],["🍤","#F6D5C8"],["🥗","#DCEBD2"],["🍚","#EEE9DE"],["🍢","#F2D7C4"],["🍧","#E6D7EE"],["🍌","#F6E7B0"],["🍰","#F7DDE3"],["🍋","#EEF0B8"],["🧋","#EADCC6"],["🥤","#DDE8F2"],["☕","#E8DCCD"]];
 function slug(n){return (n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)||"dish")+"-"+Math.random().toString(36).slice(2,6)}
+/* dish photos live on the customer site: hapag-kitchen/menu/ */
+const PHOTO_BASE="https://cthrnjycee005.github.io/hapag-kitchen/";let PHOTO={};
+fetch(PHOTO_BASE+"menu/photos.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{PHOTO=j||{};try{drawMenuAdmin();if(!$("#pos").hidden)drawPos()}catch(e){}}).catch(()=>{});
+const pic=m=>PHOTO[m.id]?`<img src="${PHOTO_BASE+PHOTO[m.id]}" alt="" loading="lazy">`:m.e;
 function drawMenuAdmin(){if(!$("#mRows"))return;
   $("#mSeed").hidden=MENU_LIVE;$("#mHint").hidden=MENU_LIVE;$("#mOld").hidden=!(MENU_LIVE&&!MENU.some(m=>m.id==="chk-solo"));
   $("#mCats").innerHTML=[...new Set(MENU.map(m=>m.cat))].map(c=>`<option value="${esc(c)}">`).join("");
   if(!$("#mE").options.length)$("#mE").innerHTML=ICONS.map(([e])=>`<option>${e}</option>`).join("");
-  $("#mRows").innerHTML=MENU.map(m=>`<tr class="${m.avail===false?"off":""}"><td><span class="memo" style="background:${m.c}">${m.e}</span></td><td><b>${esc(m.n)}</b><small>${esc(m.d||"")}</small></td><td>${esc(m.cat)}</td>
+  $("#mRows").innerHTML=MENU.map(m=>`<tr class="${m.avail===false?"off":""}"><td><span class="memo" style="background:${m.c}">${pic(m)}</span></td><td><b>${esc(m.n)}</b><small>${esc(m.d||"")}</small></td><td>${esc(m.cat)}</td>
     <td><b>${peso(m.p)}</b></td>
     <td><button type="button" class="sw2" role="switch" aria-checked="${m.avail!==false}" data-mav="${m.id}" aria-label="${esc(m.n)} available"></button> <small>${m.avail===false?"Sold out":"Available"}</small></td>
     <td>${MENU_LIVE?`<button class="btn btn-ghost" style="padding:6px 12px;font-size:13px" data-mdel="${m.id}" type="button">Remove</button>`:""}</td></tr>`).join("");
@@ -698,7 +704,7 @@ function openPos(rec){posMode="res";$("#posWalk").hidden=true;$("#posSend").text
   $("#posTabs").innerHTML=cats.map(c=>`<button type="button" data-pc="${c}" aria-pressed="${c===posCat}">${c}</button>`).join("");
   drawPos();$("#pos").classList.add("open");setTimeout(()=>$("#posClose").focus(),30)}
 function drawPos(){const cart=bills[posId]||{};
-  $("#posGrid").innerHTML=MENU.filter(m=>posCat==="All"||m.cat===posCat).map(m=>m.avail===false?`<div class="pi so" aria-label="${esc(m.n)} sold out"><span class="em" style="background:${m.c}" aria-hidden="true">${m.e}</span><b>${esc(m.n)}</b><span>Sold out</span></div>`:`<button type="button" class="pi ${cart[m.id]?"on":""}" data-pa="${m.id}" aria-label="Add ${esc(m.n)}">${cart[m.id]?`<span class="ct">${cart[m.id]}</span>`:""}<span class="em" style="background:${m.c}" aria-hidden="true">${m.e}</span><b>${m.n}</b><span>${peso(m.p)}</span></button>`).join("");
+  $("#posGrid").innerHTML=MENU.filter(m=>posCat==="All"||m.cat===posCat).map(m=>m.avail===false?`<div class="pi so" aria-label="${esc(m.n)} sold out"><span class="em" style="background:${m.c}" aria-hidden="true">${pic(m)}</span><b>${esc(m.n)}</b><span>Sold out</span></div>`:`<button type="button" class="pi ${cart[m.id]?"on":""}" data-pa="${m.id}" aria-label="Add ${esc(m.n)}">${cart[m.id]?`<span class="ct">${cart[m.id]}</span>`:""}<span class="em" style="background:${m.c}" aria-hidden="true">${pic(m)}</span><b>${m.n}</b><span>${peso(m.p)}</span></button>`).join("");
   const lines=Object.entries(cart).filter(([,q])=>q>0);
   $("#posLines").innerHTML=lines.length?lines.map(([id,q])=>{const m=MENU.find(x=>x.id===id);return`<div class="ln"><span class="nm">${m.n}<small>${peso(m.p)} each</small></span><div class="bq"><button type="button" data-pd="${id}" aria-label="Remove one ${m.n}">−</button><span>${q}</span><button type="button" data-pa="${id}" class="on" aria-label="Add one ${m.n}">+</button></div><b style="min-width:62px;text-align:right">${peso(m.p*q)}</b></div>`}).join(""):`<p class="note" style="text-align:center;padding:30px 0">Tap the food on the left to add it here.</p>`;
   $("#posTot").textContent=peso(lines.reduce((t,[id,q])=>t+MENU.find(x=>x.id===id).p*q,0));
