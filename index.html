@@ -272,6 +272,7 @@ tr.rowbtn:hover td{background:#F5F8F9}
 .lb-body{flex:1;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:0 12px 20px;-webkit-overflow-scrolling:touch}
 .lb-body img{max-width:min(100%,560px);height:auto;border-radius:10px;cursor:zoom-in;background:#fff}
 .lb-body.big img{max-width:none;width:min(1200px,200%);cursor:zoom-out}
+.mphoto{display:flex;align-items:center;gap:8px;border:1.5px dashed var(--line);border-radius:10px;padding:5px 10px;min-height:42px;cursor:pointer;background:#fff;font-size:14px;color:var(--ink2)}.mphoto input{position:absolute;width:1px;height:1px;opacity:0}.mphoto:focus-within{outline:3px solid #3BB4E5;outline-offset:2px}.mphoto img{width:32px;height:32px;border-radius:8px;object-fit:cover}.mpbtn{display:grid;justify-items:center;gap:3px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink2);font-size:11px}.mpbtn:hover .memo{outline:2px solid var(--tomato2)}
 .pos .pi .em{overflow:hidden}.pos .pi .em img{width:100%;height:100%;object-fit:cover;display:block}.memo{overflow:hidden}.memo img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
 #posClose{background:#33363D!important;color:#fff!important;border:0!important;font-size:22px}
 </style>
@@ -317,10 +318,10 @@ tr.rowbtn:hover td{background:#F5F8F9}
         <div class="mgrid"><div><label for="mN">Name</label><input id="mN" required placeholder="e.g. Bicol Express"></div>
         <div><label for="mCat">Category</label><input id="mCat" list="mCats" required placeholder="Rice meals"><datalist id="mCats"></datalist></div>
         <div><label for="mP">Price (₱)</label><input id="mP" inputmode="numeric" required placeholder="199"></div>
-        <div><label for="mE">Icon</label><select id="mE"></select></div>
+        <div><label for="mImg">Photo</label><label class="mphoto" id="mPhotoBox"><input type="file" id="mImg" accept="image/*"><span id="mImgPrev">📷 Add photo</span></label></div>
         <div class="wide"><label for="mD">Short description</label><input id="mD" placeholder="Pork in spicy coconut milk, with rice."></div></div>
         <button class="btn btn-red" type="submit">Add to menu</button></form>
-      <div class="rtable"><table><thead><tr><th></th><th>Dish</th><th>Category</th><th>Price</th><th>Available</th><th></th></tr></thead><tbody id="mRows"></tbody></table></div>
+      <input type="file" id="mPhotoFile" accept="image/*" hidden><div class="rtable"><table><thead><tr><th>Photo</th><th>Dish</th><th>Category</th><th>Price</th><th>Available</th><th></th></tr></thead><tbody id="mRows"></tbody></table></div>
     </section>
     <section id="resView" role="tabpanel" aria-labelledby="tabR" hidden>
       <div class="rtools"><form id="ciForm"><label for="ciIn" class="note">Check in by code</label><input id="ciIn" placeholder="RSV-1234" autocomplete="off"><button class="btn btn-green" type="submit">Find</button></form><span class="note">Ask the guest for their booking code when they arrive.</span></div>
@@ -560,12 +561,11 @@ function slug(n){return (n.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|
 /* dish photos live on the customer site: hapag-kitchen/menu/ */
 const PHOTO_BASE="https://cthrnjycee005.github.io/hapag-kitchen/";let PHOTO={};
 fetch(PHOTO_BASE+"menu/photos.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).then(j=>{PHOTO=j||{};try{drawMenuAdmin();if(!$("#pos").hidden)drawPos()}catch(e){}}).catch(()=>{});
-const pic=m=>PHOTO[m.id]?`<img src="${PHOTO_BASE+PHOTO[m.id]}" alt="" loading="lazy">`:m.e;
+const pic=m=>(m.img||"").startsWith("data:image/")?`<img src="${m.img}" alt="" loading="lazy">`:PHOTO[m.id]?`<img src="${PHOTO_BASE+PHOTO[m.id]}" alt="" loading="lazy">`:m.e;
 function drawMenuAdmin(){if(!$("#mRows"))return;
   $("#mSeed").hidden=MENU_LIVE;$("#mHint").hidden=MENU_LIVE;$("#mOld").hidden=!(MENU_LIVE&&!MENU.some(m=>m.id==="chk-solo"));
   $("#mCats").innerHTML=[...new Set(MENU.map(m=>m.cat))].map(c=>`<option value="${esc(c)}">`).join("");
-  if(!$("#mE").options.length)$("#mE").innerHTML=ICONS.map(([e])=>`<option>${e}</option>`).join("");
-  $("#mRows").innerHTML=MENU.map(m=>`<tr class="${m.avail===false?"off":""}"><td><span class="memo" style="background:${m.c}">${pic(m)}</span></td><td><b>${esc(m.n)}</b><small>${esc(m.d||"")}</small></td><td>${esc(m.cat)}</td>
+  $("#mRows").innerHTML=MENU.map(m=>`<tr class="${m.avail===false?"off":""}"><td>${MENU_LIVE?`<button type="button" class="mpbtn" data-mphoto="${m.id}" aria-label="Change photo of ${esc(m.n)}"><span class="memo" style="background:${m.c}">${pic(m)}</span>${(m.img||PHOTO[m.id])?"Change":"Add photo"}</button>`:`<span class="memo" style="background:${m.c}">${pic(m)}</span>`}</td><td><b>${esc(m.n)}</b><small>${esc(m.d||"")}</small></td><td>${esc(m.cat)}</td>
     <td><b>${peso(m.p)}</b></td>
     <td><button type="button" class="sw2" role="switch" aria-checked="${m.avail!==false}" data-mav="${m.id}" aria-label="${esc(m.n)} available"></button> <small>${m.avail===false?"Sold out":"Available"}</small></td>
     <td>${MENU_LIVE?`<button class="btn btn-ghost" style="padding:6px 12px;font-size:13px" data-mdel="${m.id}" type="button">Remove</button>`:""}</td></tr>`).join("");
@@ -579,10 +579,18 @@ let replArm=0;$("#mReplace").onclick=async()=>{const b=$("#mReplace");
   b.disabled=false;b.textContent="Load Coastal Biryani menu";replArm=0};
 $("#mSeed").onclick=async()=>{const b=$("#mSeed");b.disabled=true;const batch=writeBatch(fs);DEFAULT_MENU.forEach((m,i)=>batch.set(doc(fs,"menu",m.id),{...m,avail:true,sort:i}));
   try{await batch.commit();toast("Menu saved. You can edit it now.")}catch(e){console.error(e);toast("Couldn't save the menu. Please publish the new Firebase rules first.")}b.disabled=false};
+/* dish photo: square crop, small JPEG saved with the dish (no extra storage needed) */
+function squarePhoto(file,size=320){return new Promise(res=>{if(!file||!/^image\//.test(file.type))return res(null);const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const q=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=size;c.getContext("2d").drawImage(img,(img.width-q)/2,(img.height-q)/2,q,q,0,0,size,size);res(c.toDataURL("image/jpeg",.8))};img.onerror=()=>res(null);img.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
+let newImg=null;
+$("#mImg").onchange=async e=>{newImg=await squarePhoto(e.target.files[0]);$("#mImgPrev").innerHTML=newImg?`<img src="${newImg}" alt=""> Photo ready · tap to change`:"📷 Add photo";if(e.target.files[0]&&!newImg)toast("That file isn't a photo. Please pick a JPG or PNG.")};
 $("#mAdd").onsubmit=async e=>{e.preventDefault();if(!MENU_LIVE)return toast("Tap “Save starter menu” first.");
-  const n=$("#mN").value.trim(),cat=$("#mCat").value.trim(),p=+$("#mP").value.replace(/\D/g,""),e2=$("#mE").value;if(!n||!cat||!p)return toast("Please fill in the name, category and price.");
-  const c=(ICONS.find(x=>x[0]===e2)||ICONS[0])[1];const id=slug(n);
-  try{await setDoc(doc(fs,"menu",id),{id,cat,n,d:$("#mD").value.trim(),p,e:e2,c,avail:true,sort:MENU.length,isNew:true});$("#mAdd").reset();toast(n+" added to the menu")}catch(err){console.error(err);toast("Couldn't add. Check your internet.")}};
+  const n=$("#mN").value.trim(),cat=$("#mCat").value.trim(),p=+$("#mP").value.replace(/\D/g,"");if(!n||!cat||!p)return toast("Please fill in the name, category and price.");
+  const id=slug(n);const item={id,cat,n,d:$("#mD").value.trim(),p,e:"🍽️",c:"#2A2520",avail:true,sort:MENU.length,isNew:true};if(newImg)item.img=newImg;
+  try{await setDoc(doc(fs,"menu",id),item);$("#mAdd").reset();newImg=null;$("#mImgPrev").textContent="📷 Add photo";toast(n+" added to the menu"+(item.img?"":". You can add a photo anytime from the list."))}catch(err){console.error(err);toast("Couldn't add. Check your internet.")}};
+let photoFor=null;
+$("#mPhotoFile").onchange=async e=>{const f=e.target.files[0],id=photoFor;e.target.value="";if(!f||!id)return;const img=await squarePhoto(f);if(!img)return toast("That file isn't a photo. Please pick a JPG or PNG.");
+  const m=MENU.find(x=>x.id===id);try{await updateDoc(doc(fs,"menu",id),{img});toast("Photo saved for "+(m?m.n:"the dish")+". Customers see it now.")}catch(err){console.error(err);toast("Couldn't save the photo. Check your internet.")}};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-mphoto]");if(b){photoFor=b.dataset.mphoto;$("#mPhotoFile").click()}});
 document.addEventListener("click",async e=>{const av=e.target.closest("[data-mav]"),del=e.target.closest("[data-mdel]");
   if(av){if(!MENU_LIVE){$("#mSeed").focus();return toast("Tap the green “Save starter menu” button first.")}const m=MENU.find(x=>x.id===av.dataset.mav);try{await updateDoc(doc(fs,"menu",m.id),{avail:m.avail===false});toast(m.n+(m.avail===false?" is available again":" is now sold out"))}catch(err){console.error(err);toast("Couldn't update. Please check that the new Firebase rules are published.")}}
   if(del){if(!del.dataset.arm){del.dataset.arm="1";del.textContent="Tap again";setTimeout(()=>{delete del.dataset.arm;del.textContent="Remove"},3000);return}
