@@ -381,7 +381,7 @@ const firebaseConfig={apiKey:"AIzaSyB4q93oYfmfklMDREn4xG6uYej8UG3xGr4",authDomai
 const fbApp=initializeApp(firebaseConfig),fs=getFirestore(fbApp),auth=getAuth(fbApp);
 
 /* Paste your Apps Script web app URL here to save completed sales to Google Sheets */
-const SHEET_URL="";   // paste the Apps Script web app link here (ends with /exec)
+const SHEET_URL="https://script.google.com/macros/s/AKfycbwtvJsSBXt_z4xF9WFEgCrJdG3hlJgOb96A6zEbLWQDlaHYshBDMy7DUJQ-C6xd3sQ-/exec";   // paste the Apps Script web app link here (ends with /exec)
 const SHEET_TOKEN="cb-7Kq2xV9";   // must match TOKEN in Code.gs
 {
 function seed(){const now=Date.now(),m=60000,t=new Date(),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),tm=new Date(t.getTime()+86400000);
