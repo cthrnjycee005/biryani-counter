@@ -72,9 +72,8 @@ function save_(d) {
 
   const col = COLS[d.col];
   const row = Math.max(lastRowCol_(sh, col), dayRow) + 1;
-  const url = ScriptApp.getService().getUrl() + "?r=" + encodeURIComponent(d.code);
   const label = clean_(d.name) || d.code;
-  const rich = SpreadsheetApp.newRichTextValue().setText(label).setLinkUrl(url).build();
+  const rich = SpreadsheetApp.newRichTextValue().setText(label).build();
   sh.getRange(row, col).setRichTextValue(rich).setNote(d.code + " · ₱" + money_(d.total)).setFontColor("#9C5B12").setHorizontalAlignment("left");
 }
 
@@ -126,7 +125,7 @@ function receipt_(d) {
   if (p.proofId) {
     try {
       const b = DriveApp.getFileById(p.proofId).getBlob();
-      h += "<hr><div class='ln'><span>Payment screenshot</span><b>tap to enlarge</b></div><a href='https://drive.google.com/file/d/" + esc_(p.proofId) + "/view' target='_blank'><img class='proof' alt='Payment screenshot' src='data:" + b.getContentType() + ";base64," + Utilities.base64Encode(b.getBytes()) + "'></a>";
+      h += "<hr><div class='ln'><span>Payment screenshot</span><b>tap to enlarge</b></div><img class='proof' alt='Payment screenshot' onclick='this.classList.toggle(\"big\")' src='data:" + b.getContentType() + ";base64," + Utilities.base64Encode(b.getBytes()) + "'>";
     } catch (err) { h += "<p class='miss'>Payment screenshot was moved or deleted from Drive.</p>"; }
   }
   h += "<div class='paid'>PAID</div><div class='ft'>Sales record copy · not an official receipt</div></div>";
@@ -134,8 +133,7 @@ function receipt_(d) {
   return h;
 }
 
-function page_(body) {
-  const css = "body{margin:0;background:#EFEAE2;font-family:'Courier New',ui-monospace,monospace;color:#222;padding:28px 12px}" +
+const RECEIPT_CSS = "body{margin:0;background:#EFEAE2;font-family:'Courier New',ui-monospace,monospace;color:#222;padding:28px 12px}" +
     ".paper{max-width:340px;margin:0 auto;background:#fff;padding:22px 20px 18px;box-shadow:0 6px 24px rgba(0,0,0,.12);border-top:6px solid " + GOLD + "}" +
     ".hd{text-align:center;margin-bottom:8px}.nm{font-family:Georgia,serif;font-size:22px;font-weight:700}.sub{font-size:12px;color:#666}" +
     ".kind{text-align:center;font-weight:700;font-size:13px;margin:6px 0 10px;letter-spacing:.04em}" +
@@ -143,10 +141,13 @@ function page_(body) {
     ".ln.col{flex-direction:column;gap:2px}.ln.col b{text-align:left}" +
     ".tot{font-size:17px;font-weight:700;margin-top:8px}hr{border:0;border-top:1px dashed #999;margin:10px 0}" +
     ".paid{margin:14px auto 4px;width:max-content;border:2px solid #2F855A;color:#2F855A;font-weight:700;padding:3px 14px;transform:rotate(-4deg);letter-spacing:.2em}" +
-    ".proof{display:block;width:100%;margin-top:8px;border:1px solid #ddd;border-radius:6px}" +
+    ".proof{display:block;width:100%;margin-top:8px;border:1px solid #ddd;border-radius:6px;cursor:zoom-in}" +
+    ".proof.big{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:rgba(0,0,0,.88);margin:0;border:0;border-radius:0;z-index:9;cursor:zoom-out}" +
     ".ft{text-align:center;font-size:11px;color:#888;margin-top:8px}.miss{text-align:center;color:#555;font-size:14px}" +
     ".pr{display:block;margin:16px auto 0;background:" + DARK + ";color:#fff;border:0;border-radius:8px;padding:10px 22px;font:600 14px system-ui;cursor:pointer}" +
     "@media print{body{background:#fff;padding:0}.paper{box-shadow:none}.pr{display:none}}";
+function page_(body) {
+  const css = RECEIPT_CSS;
   return HtmlService.createHtmlOutput("<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>" + css + "</style></head><body>" + body + "</body></html>")
     .setTitle("Receipt · Coastal Biryani")
     .addMetaTag("viewport", "width=device-width, initial-scale=1");
@@ -203,12 +204,24 @@ function style_(sh, when) {
 
 /* ---------- bookings calendar (side panel) ---------- */
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu("Coastal Biryani").addItem("📅 Open bookings calendar", "openCalendar").addToUi();
+  SpreadsheetApp.getUi().createMenu("Coastal Biryani").addItem("🧾 Open receipts & bookings panel", "openCalendar").addToUi();
 }
 
 function openCalendar() {
-  const html = HtmlService.createHtmlOutput(CAL_HTML).setTitle("Upcoming bookings");
+  const html = HtmlService.createHtmlOutput(CAL_HTML.replace("/*RECEIPT_CSS*/", RECEIPT_CSS)).setTitle("Coastal Biryani");
   SpreadsheetApp.getUi().showSidebar(html);
+}
+
+/* the side panel asks every second which cell is selected; a name shows its receipt */
+function getSelected(last) {
+  const r = SpreadsheetApp.getActiveRange();
+  if (!r || r.getNumRows() !== 1 || r.getNumColumns() !== 1) return { code: "" };
+  const m = String(r.getNote() || "").match(/^([A-Z]{3}-[A-Z0-9]{4,8})\b/);
+  if (!m) return { code: "" };
+  if (m[1] === last) return { code: last, same: true };
+  const hit = dataSheet_(SpreadsheetApp.getActive()).getRange("A:A").createTextFinder(m[1]).matchEntireCell(true).findNext();
+  if (!hit) return { code: m[1], html: "<p class='miss'>No receipt found for " + esc_(m[1]) + ".</p>" };
+  return { code: m[1], html: receipt_(JSON.parse(hit.offset(0, 4).getValue())) };
 }
 
 function getBookings() {
@@ -243,12 +256,28 @@ h3{font:700 14px Georgia,serif;margin:12px 0 6px;padding:8px;background:#F6EBD6;
 .b .t{font-weight:700}.b .s{color:#6b6157;font-size:12px;margin-top:2px}.b.v{border-left-color:#C0A060;background:#FFFBF2}
 .none{color:#8A7F70;text-align:center;padding:10px}.wrap{padding:0 10px 14px}
 .re{display:block;margin:10px auto 0;background:none;border:1px solid #E6DCCB;border-radius:6px;padding:6px 12px;cursor:pointer;color:#6b6157}
+.tabs{display:flex;background:#151413}.tabs button{flex:1;border:0;background:none;color:#B8AFA3;padding:11px 4px;font:600 13px Roboto,Arial,sans-serif;cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:#F2C879;border-bottom-color:#D9A24E}
+#rec{padding:12px 8px 16px;background:#EFEAE2;min-height:calc(100vh - 44px)}#rec .paper{max-width:none;padding:16px 14px 14px}
+.hint{text-align:center;color:#6b6157;padding:40px 16px;font-size:13px;line-height:1.5}.hint b{display:block;font:700 15px Georgia,serif;color:#2B2622;margin-bottom:6px}
+/*RECEIPT_CSS*/
+body{padding:0!important;background:#fff!important;font-family:Roboto,Arial,sans-serif!important}
 </style></head><body>
+<div class="tabs"><button id="tR" class="on">🧾 Receipt</button><button id="tB">📅 Bookings</button></div>
+<div id="rec"><div class="hint"><b>Click a customer's name</b>Their receipt shows up here, with the payment screenshot.</div></div>
+<div id="bk" hidden>
 <div class="top"><button class="nav" id="p" title="Previous month">‹</button><b id="m">Loading…</b><button class="nav" id="n" title="Next month">›</button></div>
 <div class="wrap"><table><thead><tr><th>Su</th><th>Mo</th><th>Tu</th><th>We</th><th>Th</th><th>Fr</th><th>Sa</th></tr></thead><tbody id="g"></tbody></table>
 <div class="key">Gold = has bookings · tap a day to see them</div>
 <h3 id="lt">Bookings</h3><div id="l"></div><button class="re" id="r">↻ Refresh</button></div>
+</div>
 <script>
+const tab=t=>{document.getElementById("tR").classList.toggle("on",t==="r");document.getElementById("tB").classList.toggle("on",t==="b");document.getElementById("rec").hidden=t!=="r";document.getElementById("bk").hidden=t!=="b"};
+document.getElementById("tR").onclick=()=>tab("r");document.getElementById("tB").onclick=()=>tab("b");
+let LAST="",busy=false;
+function poll(){if(busy||document.hidden)return;busy=true;google.script.run.withFailureHandler(()=>{busy=false}).withSuccessHandler(r=>{busy=false;
+  if(r.code&&!r.same&&r.html){LAST=r.code;document.getElementById("rec").innerHTML=r.html;tab("r")}}).getSelected(LAST)}
+setInterval(poll,1200);
 let D={today:"",list:[]},Y,M,SEL=null;const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const pad=n=>String(n).padStart(2,"0"),iso=(y,m,d)=>y+"-"+pad(m+1)+"-"+pad(d),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function load(){google.script.run.withSuccessHandler(d=>{D=d;if(Y==null){Y=+d.today.slice(0,4);M=+d.today.slice(5,7)-1}draw()}).getBookings()}
