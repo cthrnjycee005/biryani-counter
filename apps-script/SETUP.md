@@ -37,3 +37,7 @@ Use **Deploy → Manage deployments → ✏ Edit → Version: New version → De
 
 ## Updating the script
 Paste the new Code.gs, Save, run **setupSheet**, then **Deploy → Manage deployments → ✏ Edit → Version: New version → Deploy**. The /exec link stays the same.
+
+## Bookings calendar (side panel)
+After pasting the newest Code.gs: choose **setupSheet** and click **Run** once (allow the new permission). From then on the calendar panel opens on the right every time the Sheet is opened. You can also open it from the menu **Coastal Biryani → 📅 Open bookings calendar**.
+Use ‹ › to change the month and tap a day to see its bookings. The panel works in a computer browser; the Google Sheets phone app doesn't show side panels.
