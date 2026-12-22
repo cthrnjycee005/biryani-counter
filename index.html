@@ -381,7 +381,8 @@ const firebaseConfig={apiKey:"AIzaSyB4q93oYfmfklMDREn4xG6uYej8UG3xGr4",authDomai
 const fbApp=initializeApp(firebaseConfig),fs=getFirestore(fbApp),auth=getAuth(fbApp);
 
 /* Paste your Apps Script web app URL here to save completed sales to Google Sheets */
-const SHEET_URL="";
+const SHEET_URL="";   // paste the Apps Script web app link here (ends with /exec)
+const SHEET_TOKEN="cb-7Kq2xV9";   // must match TOKEN in Code.gs
 {
 function seed(){const now=Date.now(),m=60000,t=new Date(),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),tm=new Date(t.getTime()+86400000);
  const it=(id,n,p,q)=>({id,n,p,q});
@@ -728,7 +729,7 @@ async function sendWalk(){const cart=bills[posId]||{};const items=Object.entries
   const total=items.reduce((t,i)=>t+i.p*i.q,0);const cash=+$("#posCash").value.replace(/\D/g,"")||0;if(payM==="Cash"&&cash<total){$("#posCash").focus();return toast("Cash received is less than the total.")}
   const code=newCode("DIN"),now=Date.now();const b=$("#posSend");b.disabled=true;
   try{await setDoc(doc(fs,"orders",code),{code,name:"Table "+table,mobile:"",type:"dinein",table,when:"Dine-in",address:"",note:"",items,sub:total,fee:0,total,pay:{method:payM,ref:"",proof:"",cash:payM==="Cash"?cash:0,change:payM==="Cash"?cash-total:0},status:"done",created:now,log:[{s:"done",t:now}],unreadStaff:0,unreadCust:0});
-    closePos();toast(`Table ${table} · paid and recorded ✓`)}catch(e){console.error(e);toast("Couldn't save. Check your internet.")}b.disabled=false}
+    closePos();toast(`Table ${table} · paid and recorded ✓`);toSheet("order",{code,name:"Table "+table,type:"dinein",table,items,sub:total,fee:0,total,created:now,pay:{method:payM,cash:payM==="Cash"?cash:0,change:payM==="Cash"?cash-total:0}})}catch(e){console.error(e);toast("Couldn't save. Check your internet.")}b.disabled=false}
 $("#posSend").onclick=async()=>{if(posMode==="walk")return sendWalk();const rec=RES.find(x=>x._id===posId);if(!rec)return closePos();const cart=bills[posId]||{};
   const add=Object.entries(cart).filter(([,q])=>q>0).map(([mid,q])=>{const m=MENU.find(x=>x.id===mid);return{id:mid,n:m.n,p:m.p,q}});if(!add.length)return toast("Tap the food to add what the guests ordered.");
   const items=[...(rec.items||[]).map(i=>({...i}))];add.forEach(x=>{const f=items.find(i=>i.id===x.id);f?f.q+=x.q:items.push(x)});
@@ -764,8 +765,15 @@ async function autoCancel(){const now=Date.now();
     if(ok)toast((res?"Booking ":"Order ")+r.code+" cancelled: no payment in 30 min");else cancelling.delete(r._id)}}
 setInterval(()=>{if(auth.currentUser)autoCancel()},60e3);
 async function set(id,fields,msg){try{await updateDoc(refOf(id),fields);if(msg)await say(id,"system",msg);return true}catch(e){console.error(e);toast("Couldn't save. Check your internet.");return false}}
-function toSheet(kind,r,extra){if(!SHEET_URL)return;const row={kind,code:r.code,date:new Date().toLocaleDateString("en-CA"),time:new Date().toLocaleTimeString("en-US"),name:r.name,type:kind==="order"?r.type:"dine-in",items:(r.items||[]).map(i=>i.q+"x "+i.n).join(", ")+(kind==="order"?"":" (dine-in, "+r.pax+" pax)"),itemsList:(r.items||[]).map(i=>({n:i.n,q:i.q,p:i.p})),subtotal:kind==="order"?r.sub:extra.bill,fee:kind==="order"?r.fee:-r.fee,total:kind==="order"?r.total:extra.bill-r.fee,ref:r.pay&&r.pay.ref};
-  fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(row)}).catch(()=>{})}
+/* Google Sheets backup: every finished sale goes to the owner's Sheet (see apps-script/Code.gs) */
+function toSheet(kind,r,extra={}){if(!SHEET_URL)return;
+  const items=(r.items||[]).map(i=>[i.n,i.q,i.p]),pay=r.pay||{};
+  const d={token:SHEET_TOKEN,kind,code:r.code,at:Date.now(),created:r.created||0,name:r.name||"",mobile:r.mobile||"",type:r.type||"",address:r.address||"",table:r.table||"",when:r.when||"",note:r.note||"",items,
+    pay:{method:pay.method||"GCash/Maya",ref:pay.ref||"",cash:pay.cash||0,change:pay.change||0}};
+  if(kind==="order"){d.col=r.type==="dinein"?"dinein":"online";d.sub=r.sub||0;d.fee=r.fee||0;d.total=r.total||0}
+  else{d.col="reservation";d.res={date:r.date||"",time:r.time||"",pax:r.pax||0};d.fee=r.fee||200;
+    if(kind==="noshow"){d.sub=0;d.total=d.fee;d.items=[]}else{d.sub=extra.bill||0;d.total=(extra.bill||0)-d.fee}}
+  fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)}).catch(()=>{})}
 async function act(a,rec,btn){
   const now=Date.now(),id=sel,log=[...(rec.log||[])];
   if(a==="ivoid"){const it=(rec.items||[])[+btn.dataset.ix];if(!it)return;ivIx=+btn.dataset.ix;$("#ivForm").hidden=false;$("#ivName").textContent=it.q+" × "+it.n;$("#ivQty").value=it.q;$("#ivQty").max=it.q;$("#ivWhy").focus();return}
@@ -791,9 +799,9 @@ async function act(a,rec,btn){
   if(a==="arrived"){if(await set(id,{status:"arrived",arrivedAt:now},"Welcome to Coastal Biryani! You're checked in and your booking is complete. 🍽️ Please order with our staff. Your ₱200 will be deducted from your bill."))toast("Guest checked in");return}
   if(a==="addmore"||a==="openpos"){openPos(rec);return}
   if(a==="billed"){const items=rec.items||[];const v=items.reduce((t,i)=>t+i.p*i.q,0);if(!v)return toast("No items in this order yet.");
-    btn.disabled=true;if(await set(id,{status:"billed",bill:v,items,billedAt:now},null)){toast("Bill closed · ₱200 deducted");toSheet("dinein",{...rec,items},{bill:v})}else btn.disabled=false;return}
+    btn.disabled=true;if(await set(id,{status:"billed",bill:v,items,billedAt:now},null)){toast("Bill closed · ₱200 deducted");toSheet("reservation",{...rec,items},{bill:v})}else btn.disabled=false;return}
   if(a==="noshow"){if(!btn.dataset.arm){btn.dataset.arm="1";btn.textContent="Tap again to confirm";return}
-    if(await set(id,{status:"noshow"},"Your reservation has expired after the 15-minute grace period. Since you didn't show up, the ₱200 reservation fee is non-refundable."))toast("Marked as no-show");return}
+    if(await set(id,{status:"noshow"},"Your reservation has expired after the 15-minute grace period. Since you didn't show up, the ₱200 reservation fee is non-refundable.")){toast("Marked as no-show");toSheet("noshow",rec)}return}
 }
 }
 </script>
