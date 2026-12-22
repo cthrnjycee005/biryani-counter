@@ -2,8 +2,8 @@
  * Coastal Biryani · Sales backup (Google Sheets)
  *
  * Every finished sale from the counter lands here:
- *   Column A  Dine-in            (walk-in orders)
- *   Column B  Pick-up / Delivery (online orders)
+ *   Column A  Walk-in            (orders at the counter)
+ *   Column B  Delivery / Pick-up (online orders)
  *   Column C  Reservation        (closed bills and no-shows)
  * One tab per month, with a date row for each day.
  * Click a customer's name to open their receipt.
@@ -14,7 +14,7 @@
 const TOKEN = "cb-7Kq2xV9";          // must match SHEET_TOKEN in the counter
 const TZ = "Asia/Manila";
 const COLS = { dinein: 1, online: 2, reservation: 3 };
-const HEAD = ["Dine-in", "Pick-up / Delivery", "Reservation"];
+const HEAD = ["Walk-in", "Delivery / Pick-up", "Reservation"];
 const GOLD = "#D9A24E", DARK = "#1E1B18";
 
 /* ---------- the counter sends a sale ---------- */
@@ -73,7 +73,7 @@ function doGet(e) {
 
 function receipt_(d) {
   const at = new Date(d.at);
-  const kind = d.col === "dinein" ? "Dine-in" : d.col === "reservation" ? (d.kind === "noshow" ? "Reservation · no-show" : "Reservation · dine-in")
+  const kind = d.col === "dinein" ? "Walk-in" : d.col === "reservation" ? (d.kind === "noshow" ? "Reservation · no-show" : "Reservation · dine-in")
     : d.type === "delivery" ? "Delivery" : "Pick-up";
   const line = (k, v) => "<div class='ln'><span>" + k + "</span><b>" + v + "</b></div>";
   let h = "<div class='paper'><div class='hd'><div class='nm'>Coastal Biryani</div><div class='sub'>Macabebe, Pampanga</div></div>";

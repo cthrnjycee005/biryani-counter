@@ -13,7 +13,7 @@ Do this while signed in to the **owner's Google account**, so the Sheet belongs 
 ## 3. Try it
 1. In the bar at the top, choose the function **testSale**, then click **Run**.
 2. Google asks for permission the first time: **Review permissions** → pick the owner's account → **Advanced** → **Go to (project name)** → **Allow**.
-3. Go back to the Sheet. A new tab named after this month appears, with **Test Customer** under *Pick-up / Delivery*. (The link opens only after step 4.)
+3. Go back to the Sheet. A new tab named after this month appears, with **Test Customer** under *Delivery / Pick-up*. (The link opens only after step 4.)
 
 ## 4. Turn it on for the counter
 1. In Apps Script: **Deploy → New deployment**.
@@ -23,8 +23,8 @@ Do this while signed in to the **owner's Google account**, so the Sheet belongs 
 5. Send that link to Catherine. She puts it in the counter, and from then on every finished sale is saved by itself.
 
 ## How it works
-- **Dine-in:** walk-in orders, saved when they're paid at the counter.
-- **Pick-up / Delivery:** online orders, saved when marked Delivered / Picked up.
+- **Walk-in:** orders at the counter, saved when they're paid at the counter.
+- **Delivery / Pick-up:** online orders, saved when marked Delivered / Picked up.
 - **Reservation:** saved when the bill is closed, or when marked No-show.
 - There's one tab per month and a date row for each day.
 - **Click a name** and then the link that pops up to open the receipt. You can print it.
