@@ -779,7 +779,7 @@ function syncBookings(){if(!SHEET_URL)return;clearTimeout(syncT);syncT=setTimeou
 function toSheet(kind,r,extra={}){if(!SHEET_URL)return;
   const items=(r.items||[]).map(i=>[i.n,i.q,i.p]),pay=r.pay||{};
   const d={token:SHEET_TOKEN,kind,code:r.code,at:Date.now(),created:r.created||0,name:r.name||"",mobile:r.mobile||"",type:r.type||"",address:r.address||"",table:r.table||"",when:r.when||"",note:r.note||"",items,
-    pay:{method:pay.method||"GCash/Maya",ref:pay.ref||"",cash:pay.cash||0,change:pay.change||0}};
+    pay:{method:pay.method||"GCash/Maya",ref:pay.ref||"",cash:pay.cash||0,change:pay.change||0,proof:/^data:image\/(jpeg|png|webp);base64,/.test(pay.proof||"")?pay.proof:""}};
   if(kind==="order"){d.col=r.type==="dinein"?"dinein":"online";d.sub=r.sub||0;d.fee=r.fee||0;d.total=r.total||0}
   else{d.col="reservation";d.res={date:r.date||"",time:r.time||"",pax:r.pax||0};d.fee=r.fee||200;
     if(kind==="noshow"){d.sub=0;d.total=d.fee;d.items=[]}else{d.sub=extra.bill||0;d.total=(extra.bill||0)-d.fee}}

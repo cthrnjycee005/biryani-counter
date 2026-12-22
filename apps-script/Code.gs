@@ -44,6 +44,11 @@ function save_(d) {
 
   delete d.token;
   const when = new Date(d.at || Date.now());
+  // payment screenshot: keep it as a file in the owner's Drive, not inside the sheet
+  if (d.pay && d.pay.proof) {
+    try { d.pay.proofId = saveProof_(d.pay.proof, d.code, when); } catch (err) { console.error(err); }
+    delete d.pay.proof;
+  }
   data.appendRow([d.code, Utilities.formatDate(when, TZ, "yyyy-MM-dd HH:mm"), d.col, clean_(d.name), JSON.stringify(d), Number(d.total) || 0, Utilities.formatDate(when, TZ, "yyyy-MM")]);
 
   const sh = monthSheet_(ss, when);
@@ -116,6 +121,12 @@ function receipt_(d) {
   if (p.ref) h += line("Reference no.", esc_(p.ref));
   if (p.method === "Cash" && p.cash) { h += line("Cash", "₱" + money_(p.cash)); h += line("Change", "₱" + money_(p.change)); }
   if (d.col === "reservation") h += line("Reservation fee", "₱" + money_(d.fee) + " (paid online)");
+  if (p.proofId) {
+    try {
+      const b = DriveApp.getFileById(p.proofId).getBlob();
+      h += "<hr><div class='ln'><span>Payment screenshot</span><b>tap to enlarge</b></div><a href='https://drive.google.com/file/d/" + esc_(p.proofId) + "/view' target='_blank'><img class='proof' alt='Payment screenshot' src='data:" + b.getContentType() + ";base64," + Utilities.base64Encode(b.getBytes()) + "'></a>";
+    } catch (err) { h += "<p class='miss'>Payment screenshot was moved or deleted from Drive.</p>"; }
+  }
   h += "<div class='paid'>PAID</div><div class='ft'>Sales record copy · not an official receipt</div></div>";
   h += "<button class='pr' onclick='window.print()'>Print</button>";
   return h;
@@ -130,6 +141,7 @@ function page_(body) {
     ".ln.col{flex-direction:column;gap:2px}.ln.col b{text-align:left}" +
     ".tot{font-size:17px;font-weight:700;margin-top:8px}hr{border:0;border-top:1px dashed #999;margin:10px 0}" +
     ".paid{margin:14px auto 4px;width:max-content;border:2px solid #2F855A;color:#2F855A;font-weight:700;padding:3px 14px;transform:rotate(-4deg);letter-spacing:.2em}" +
+    ".proof{display:block;width:100%;margin-top:8px;border:1px solid #ddd;border-radius:6px}" +
     ".ft{text-align:center;font-size:11px;color:#888;margin-top:8px}.miss{text-align:center;color:#555;font-size:14px}" +
     ".pr{display:block;margin:16px auto 0;background:" + DARK + ";color:#fff;border:0;border-radius:8px;padding:10px 22px;font:600 14px system-ui;cursor:pointer}" +
     "@media print{body{background:#fff;padding:0}.paper{box-shadow:none}.pr{display:none}}";
@@ -280,6 +292,19 @@ function setupSheet() {
   if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "openCalendar"; }))
     ScriptApp.newTrigger("openCalendar").forSpreadsheet(ss).onOpen().create();
   openCalendar();
+}
+
+function saveProof_(dataUrl, code, when) {
+  const m = String(dataUrl).match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
+  if (!m) return "";
+  const props = PropertiesService.getDocumentProperties();
+  let folder = null;
+  const fid = props.getProperty("proofFolder");
+  if (fid) { try { folder = DriveApp.getFolderById(fid); if (folder.isTrashed()) folder = null; } catch (e) { folder = null; } }
+  if (!folder) { folder = DriveApp.createFolder("Coastal Biryani · payment screenshots"); props.setProperty("proofFolder", folder.getId()); }
+  const ext = m[1] === "image/png" ? "png" : m[1] === "image/webp" ? "webp" : "jpg";
+  const blob = Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], Utilities.formatDate(when, TZ, "yyyy-MM-dd") + " " + code + "." + ext);
+  return folder.createFile(blob).getId();
 }
 
 function dataSheet_(ss) {
