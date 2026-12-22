@@ -766,13 +766,13 @@ async function autoCancel(){const now=Date.now();
 setInterval(()=>{if(auth.currentUser)autoCancel()},60e3);
 async function set(id,fields,msg){try{await updateDoc(refOf(id),fields);if(msg)await say(id,"system",msg);return true}catch(e){console.error(e);toast("Couldn't save. Check your internet.");return false}}
 /* pending bookings for the Sheet calendar: sent only when the list changes */
-let syncT=null;
+let syncT=null,syncedOnce=false;
 function syncBookings(){if(!SHEET_URL)return;clearTimeout(syncT);syncT=setTimeout(()=>{
   const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Manila"});
   const list=RES.filter(r=>["verify","confirmed"].includes(r.status)&&!r.void&&r.date>=today).map(r=>({code:r.code,date:r.date,time:r.time,name:r.name,pax:r.pax,status:r.status}))
     .sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-  const key=JSON.stringify(list)+"|"+today;let last="";try{last=localStorage.getItem("cbSheetBk")||""}catch(e){}
-  if(key===last)return;
+  const key="v3|"+JSON.stringify(list)+"|"+today;let last="";try{last=localStorage.getItem("cbSheetBk")||""}catch(e){}
+  if(key===last&&syncedOnce)return;syncedOnce=true;
   fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:SHEET_TOKEN,kind:"bookings",list})})
     .then(()=>{try{localStorage.setItem("cbSheetBk",key)}catch(e){}}).catch(()=>{})},4000)}
 /* Google Sheets backup: every finished sale goes to the owner's Sheet (see apps-script/Code.gs) */
