@@ -16,7 +16,7 @@ const TZ = "Asia/Manila";
 const COLS = { dinein: 1, online: 2, reservation: 3 };
 const HEAD = ["Walk-in", "Delivery / Pick-up", "Reservation"];
 const GOLD = "#D9A24E", DARK = "#1E1B18", CREAM = "#F6EBD6", LINE = "#E6DCCB";
-const BANNER = "https://cthrnjycee005.github.io/hapag-kitchen/sheet/banner.jpg";
+const PHOTO = "https://cthrnjycee005.github.io/hapag-kitchen/sheet/photo.jpg";
 const TOP = 3;        // row of the column titles; names start below it
 const CAL = 5;        // calendar starts in column E (D is a gap)
 
@@ -154,24 +154,31 @@ function style_(sh, when) {
   if (sh.getMaxColumns() > 11) sh.deleteColumns(12, sh.getMaxColumns() - 11);
   sh.setHiddenGridlines(true);
   sh.setColumnWidths(1, 3, 260);
-  sh.setColumnWidth(4, 24);
-  sh.setColumnWidths(CAL, 7, 66);
+  sh.setColumnWidth(4, 30);
+  sh.setColumnWidths(CAL, 7, 110);
   const n = sh.getMaxRows();
-  sh.getRange(1, 1, n, 11).setFontFamily("Roboto").setFontSize(11).setVerticalAlignment("middle").setFontColor("#2B2622");
-  // banner with the photo and name
-  sh.getRange(1, 1, 1, 11).merge().setFormula('=IMAGE("' + BANNER + '",2)').setBackground("#151413");
-  sh.setRowHeight(1, 150);
+  sh.getRange(1, 1, n, 11).setFontFamily("Roboto").setFontSize(10).setVerticalAlignment("middle").setFontColor("#2B2622");
+  // banner: the name as real text (sharp) + the food photo
+  const t = "Coastal Biryani\nSales & bookings  ·  Macabebe, Pampanga";
+  sh.getRange(1, 1, 1, 11).breakApart();
+  const title = SpreadsheetApp.newRichTextValue().setText(t)
+    .setTextStyle(0, 15, SpreadsheetApp.newTextStyle().setFontFamily("Georgia").setFontSize(26).setBold(true).setForegroundColor("#F2C879").build())
+    .setTextStyle(15, t.length, SpreadsheetApp.newTextStyle().setFontFamily("Georgia").setFontSize(11).setItalic(true).setForegroundColor("#E7DFD2").build())
+    .build();
+  sh.getRange(1, 1, 1, 3).merge().setRichTextValue(title).setBackground("#151413").setHorizontalAlignment("center").setWrap(true);
+  sh.getRange(1, 4, 1, 8).merge().setFormula('=IMAGE("' + PHOTO + '",2)').setBackground("#151413");
+  sh.setRowHeight(1, 120);
   sh.getRange(2, 1, 1, 11).setBackground("#151413");
   sh.setRowHeight(2, 10);
   // list titles
   sh.getRange(TOP, 1, 1, 3).setValues([HEAD]);
   sh.getRange(TOP, CAL, 1, 7).merge().setValue("Upcoming bookings");
   [sh.getRange(TOP, 1, 1, 3), sh.getRange(TOP, CAL, 1, 7)].forEach(function (r) {
-    r.setFontWeight("bold").setFontColor(GOLD).setBackground(DARK).setHorizontalAlignment("center").setFontSize(12).setFontFamily("Georgia")
+    r.setFontWeight("bold").setFontColor(GOLD).setBackground(DARK).setHorizontalAlignment("center").setFontSize(11).setFontFamily("Georgia")
       .setBorder(null, null, true, null, null, null, GOLD, SpreadsheetApp.BorderStyle.SOLID_THICK);
   });
-  sh.setRowHeight(TOP, 40);
-  sh.setRowHeightsForced(TOP + 1, n - TOP, 26);
+  sh.setRowHeight(TOP, 36);
+  sh.setRowHeightsForced(TOP + 1, n - TOP, 30);
   sh.getRange(TOP + 1, 1, n - TOP, 3).setBorder(null, true, null, true, true, null, LINE, SpreadsheetApp.BorderStyle.SOLID);
   sh.setFrozenRows(TOP);
   sh.setTabColor(GOLD);
@@ -220,7 +227,7 @@ function drawCalendar_(sh, when, list) {
   list.forEach(function (b) { per[b.date] = (per[b.date] || 0) + 1; });
 
   sh.getRange(r0, CAL, 1, 7).merge().setValue(Utilities.formatDate(when, TZ, "MMMM yyyy"))
-    .setFontFamily("Georgia").setFontWeight("bold").setHorizontalAlignment("center").setBackground(CREAM).setFontColor(DARK);
+    .setFontFamily("Georgia").setFontWeight("bold").setFontSize(12).setHorizontalAlignment("center").setBackground(CREAM).setFontColor(DARK);
   sh.getRange(r0 + 1, CAL, 1, 7).setValues([["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]])
     .setFontWeight("bold").setFontColor("#8A7F70").setHorizontalAlignment("center").setFontSize(10);
   const grid = [], bgs = [], fonts = [], weights = [];
@@ -239,7 +246,7 @@ function drawCalendar_(sh, when, list) {
     grid.push(g); bgs.push(bg); fonts.push(fc); weights.push(fw);
   }
   sh.getRange(r0 + 2, CAL, 6, 7).setValues(grid).setBackgrounds(bgs).setFontColors(fonts).setFontWeights(weights)
-    .setHorizontalAlignment("center").setNumberFormat("@")
+    .setHorizontalAlignment("center").setNumberFormat("@").setFontSize(12)
     .setBorder(true, true, true, true, true, true, LINE, SpreadsheetApp.BorderStyle.SOLID);
   const tIdx = (Number(today.slice(8)) + start - 1);
   if (today.slice(0, 7) === y + "-" + ("0" + m).slice(-2)) {
