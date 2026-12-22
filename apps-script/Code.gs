@@ -15,10 +15,11 @@
 const TOKEN = "cb-7Kq2xV9";          // must match SHEET_TOKEN in the counter
 const TZ = "Asia/Manila";
 const COLS = { dinein: 1, online: 2, reservation: 3 };
-const HEAD = ["Walk-in", "Delivery / Pick-up", "Reservation"];
+const HEAD = ["🍽️  Walk-in", "🛵  Delivery / Pick-up", "📅  Reservation"];
+const KEYS = ["dinein", "online", "reservation"];
 const GOLD = "#D9A24E", DARK = "#1E1B18", CREAM = "#F6EBD6", LINE = "#E6DCCB";
 const PHOTO = "https://cthrnjycee005.github.io/hapag-kitchen/sheet/photo-wide.jpg";
-const TOP = 3;        // row of the column titles; names start below it
+const TOP = 4;        // rows 1-4: banner, gap, column titles, month totals; names start below
 
 /* ---------- the counter sends a sale ---------- */
 function doPost(e) {
@@ -43,7 +44,7 @@ function save_(d) {
 
   delete d.token;
   const when = new Date(d.at || Date.now());
-  data.appendRow([d.code, Utilities.formatDate(when, TZ, "yyyy-MM-dd HH:mm"), d.col, clean_(d.name), JSON.stringify(d)]);
+  data.appendRow([d.code, Utilities.formatDate(when, TZ, "yyyy-MM-dd HH:mm"), d.col, clean_(d.name), JSON.stringify(d), Number(d.total) || 0, Utilities.formatDate(when, TZ, "yyyy-MM")]);
 
   const sh = monthSheet_(ss, when);
   const dayLabel = Utilities.formatDate(when, TZ, "EEEE, MMMM d");
@@ -143,13 +144,13 @@ function monthSheet_(ss, when) {
   let sh = ss.getSheetByName(name);
   if (sh) return sh;
   sh = ss.insertSheet(name, 0);
-  style_(sh);
+  style_(sh, when);
   const def = ss.getSheetByName("Sheet1");
   if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
   return sh;
 }
 
-function style_(sh) {
+function style_(sh, when) {
   if (sh.getMaxColumns() > 3) sh.deleteColumns(4, sh.getMaxColumns() - 3);
   sh.setHiddenGridlines(true);
   sh.setColumnWidths(1, 3, 450);
@@ -167,10 +168,19 @@ function style_(sh) {
   sh.setRowHeight(1, 120);
   sh.getRange(2, 1, 1, 3).setBackground("#151413");
   sh.setRowHeight(2, 8);
-  sh.getRange(TOP, 1, 1, 3).setValues([HEAD]).setFontWeight("bold").setFontColor(GOLD).setBackground(DARK)
-    .setHorizontalAlignment("center").setFontSize(11).setFontFamily("Georgia")
+  dataSheet_(sh.getParent());
+  sh.getRange(3, 1, 1, 3).setValues([HEAD]).setFontWeight("bold").setFontColor(GOLD).setBackground(DARK)
+    .setHorizontalAlignment("center").setFontSize(11).setFontFamily("Georgia");
+  sh.setRowHeight(3, 36);
+  // this month's count and total under each title
+  const ym = Utilities.formatDate(when || new Date(), TZ, "yyyy-MM");
+  sh.getRange(TOP, 1, 1, 3).setFormulas([KEYS.map(function (k) {
+    const c = 'COUNTIFS(_data!C:C,"' + k + '",_data!G:G,"' + ym + '")';
+    return '=' + c + '&IF(' + c + '=1," sale"," sales")&"  ·  ₱"&TEXT(SUMIFS(_data!F:F,_data!C:C,"' + k + '",_data!G:G,"' + ym + '"),"#,##0")&" this month"';
+  })]).setBackground(CREAM).setFontColor("#6B5A3E").setFontFamily("Georgia").setFontStyle("italic").setFontSize(10)
+    .setHorizontalAlignment("center").setFontWeight("normal")
     .setBorder(null, null, true, null, null, null, GOLD, SpreadsheetApp.BorderStyle.SOLID_THICK);
-  sh.setRowHeight(TOP, 36);
+  sh.setRowHeight(TOP, 30);
   sh.setRowHeightsForced(TOP + 1, n - TOP, 30);
   sh.getRange(TOP + 1, 1, n - TOP, 3).setBorder(null, true, null, true, true, null, LINE, SpreadsheetApp.BorderStyle.SOLID);
   sh.setFrozenRows(TOP);
@@ -266,7 +276,7 @@ function setupSheet() {
   const ss = SpreadsheetApp.getActive();
   const when = new Date();
   const sh = ss.getSheetByName(Utilities.formatDate(when, TZ, "MMMM yyyy"));
-  if (sh) style_(sh); else monthSheet_(ss, when);
+  if (sh) style_(sh, when); else monthSheet_(ss, when);
   if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === "openCalendar"; }))
     ScriptApp.newTrigger("openCalendar").forSpreadsheet(ss).onOpen().create();
   openCalendar();
@@ -276,7 +286,7 @@ function dataSheet_(ss) {
   let sh = ss.getSheetByName("_data");
   if (!sh) {
     sh = ss.insertSheet("_data");
-    sh.appendRow(["Code", "Saved", "Column", "Name", "Receipt data"]);
+    sh.appendRow(["Code", "Saved", "Column", "Name", "Receipt data", "Total", "Month"]);
     sh.hideSheet();
   }
   return sh;
